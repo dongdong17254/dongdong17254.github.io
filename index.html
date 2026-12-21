@@ -8,7 +8,21 @@
     <title>越冬皇帝的进步日记</title>
     <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
     <script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
+    <script src="./diary-focus.js"></script>
     <style>
+        .auto-strip { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0 0 16px; padding:11px 15px; border:1px solid var(--border-color); border-radius:14px; color:var(--title-color); background:#f9fcfb; font-size:13px; }
+        .auto-strip strong { display:inline-flex; gap:7px; align-items:center; }
+        .auto-strip strong::before { content:""; width:8px; height:8px; background:#c1c9cb; border-radius:50%; }
+        .auto-strip[data-state="ok"] strong::before { background:#589384; box-shadow:0 0 0 3px #e4f1ed; }
+        .auto-strip[data-state="error"] strong::before { background:#bd605e; }
+        .auto-strip span { font-size:12px; color:#586f6c; }
+        .auto-strip button { margin-left:auto; background:#e6f1ee; color:#345c54; border:0; font-size:12px; font-weight:600; border-radius:9px; padding:6px 12px; cursor:pointer; }
+        .auto-strip button:disabled { opacity:.6; cursor:progress; }
+        .auto-strip button:hover { background:#d6e9e4; }
+        @media (max-width: 600px) {
+            .auto-strip { padding:10px 12px; gap:4px 10px; }
+            .auto-strip span { order:1; width:100%; padding-left:15px; }
+        }
         :root {
             --bg-color: #F0F4F4;
             --primary-color: #6C8D87;
@@ -96,7 +110,7 @@
         .pie-minutes { color: var(--text-muted); flex-shrink: 0; }
         .pie-empty { text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px 8px; }
 
-        .main-content { flex-grow: 1; min-width: 0; position: relative; z-index: 1; }
+        .main-content { flex-grow: 1; min-width: 0; max-width: 100%; position: relative; z-index: 1; }
         .content-section { display: none; animation: fadeIn 0.3s ease; }
         .content-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -308,6 +322,7 @@
         .stat-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--text-main); }
         .stat-row span:last-child { font-weight: bold; font-size: 14px; color: var(--title-color); }
         .chart-container { width: 100%; height: 220px; position: relative; margin-top: 10px; }
+        #trendChart { max-width: 100%; }
 
         .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 0 10px; }
         .calendar-nav { cursor: pointer; color: var(--text-muted); padding: 5px 10px; border-radius: 6px; font-size: 14px; }
@@ -1552,7 +1567,7 @@ body {
                 <div class="dash-tile primary" onclick="activateSection('focus-studio')">
                     <div class="dash-top"><span class="dash-label">当前专注</span><span id="dash-focus-dot" class="dash-dot"></span></div>
                     <div class="dash-value" id="dash-focus-time">00:00:00</div>
-                    <div class="dash-sub" id="dash-focus-title">还没有开始计时</div>
+                    <div class="dash-sub" id="dash-focus-title">手动计时未开启</div>
                 </div>
                 <div class="dash-tile" onclick="activateSection('home')">
                     <div class="dash-top"><span class="dash-label">今日累计</span><span class="dash-dot good"></span></div>
@@ -1596,12 +1611,13 @@ body {
                 </div>
             </div>
 
+            <div class="auto-strip" data-state="off"><strong>电脑自动计时</strong><b data-auto-time>今日 0 秒</b><span data-auto-status role="status">等待读取 OneDrive</span><button type="button" data-auto-pull>刷新</button></div>
             <div class="grid-split home-focus-grid">
                 <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column;">
                     <div class="section-title">⏱️ 今日理政时间</div>
                     <div style="display: flex; gap: 15px; margin-bottom: 20px;">
                         <div class="timer-box" style="flex: 1.2;">
-                            <div style="font-size: 13px; color: var(--text-muted);">当前正计时</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">手动计时</div>
                             <div class="time-display" id="focus-stopwatch">00:00:00</div>
                             <div class="timer-btn-grid">
                                 <button class="timer-btn timer-btn-primary" onclick="focusTimerCtrl('start')">开始</button>
@@ -1752,6 +1768,7 @@ body {
 
         <!-- 专注自习室 -->
         <section id="section-focus-studio" class="content-section">
+            <div class="auto-strip" data-state="off"><strong>电脑自动计时</strong><b data-auto-time>今日 0 秒</b><span data-auto-status role="status">等待读取 OneDrive</span><button type="button" data-auto-pull>刷新</button></div>
             <div class="focus-studio">
                 <div class="studio-stage">
                     <div class="studio-kicker">FOCUS STUDIO</div>
@@ -2106,13 +2123,14 @@ function formatMinutesHuman(minutes) {
     if (h) return `${h}h`;
     return `${m}min`;
 }
-function formatSecondsHuman(seconds) { return formatMinutesHuman(Math.max(1, Math.round((seconds || 0) / 60))); }
+function formatSecondsHuman(seconds) { if (seconds > 0 && seconds < 60) return Math.floor(seconds) + '秒'; return formatMinutesHuman(Math.max(1, Math.round((seconds || 0) / 60))); }
+function getDisplayFocusRecords() { return DiaryFocus.display(db.focusRecords || []); }
 function getTodayFocusMinutes() {
     const todayKey = getDateKey();
-    return Math.floor((db.focusRecords || []).filter(r => r.date && getDateKey(r.date) === todayKey).reduce((s, r) => s + (r.seconds || 0), 0) / 60);
+    return Math.floor(getDisplayFocusRecords().filter(r => r.date && getDateKey(r.date) === todayKey).reduce((s, r) => s + (r.seconds || 0), 0) / 60);
 }
 function getFocusCategories() { return Array.isArray(db.focusCategories) ? db.focusCategories : []; }
-function getFocusCategoryById(id) { return getFocusCategories().find(c => c.id === id) || getFocusCategories()[0] || null; }
+function getFocusCategoryById(id) { if (id === DiaryFocus.category) return { id, name: '电脑自动', color: '#538c82' }; return getFocusCategories().find(c => c.id === id) || getFocusCategories()[0] || null; }
 function getFocusCategoryName(id) { return getFocusCategoryById(id)?.name || '工作'; }
 function getFocusCategoryColor(id) { return sanitizeCssColor(getFocusCategoryById(id)?.color || '#AEBACC'); }
 function getActiveFocusCategoryId() { return db.focusSelectedCategoryId || getFocusCategories()[0]?.id || 'focus_work'; }
@@ -2679,6 +2697,7 @@ window.onload = async () => {
     startTimerCloudSyncLoop();
     syncTimerWithCloud({ silent: true });
     updateCloudUI();
+    DiaryFocus.start();
 };
 
 function renderAll() {
@@ -3270,7 +3289,7 @@ function buildGlobalSearchItems() {
     (db.memorableQuotes || []).forEach(item => items.push({ key: `quotes-${item.idKey || item.time}`, section: 'quotes', badge: '好句', title: '抄点好句', text: item.val || '', time: item.time || '', sortTime: item.time || '' }));
     (db.cns || []).forEach(item => items.push({ key: `ideas-${item.idKey || item.time}`, section: 'ideas', badge: '闪念', title: '闪念归档', text: item.val || '', time: item.time || '', sortTime: item.time || '' }));
     (db.todos || []).forEach(item => items.push({ key: `todo-${item.id}`, section: 'home', badge: item.type === 'today' ? '今日任务' : '近期任务', title: item.text || '任务', text: [item.ddl ? `DDL ${item.ddl}` : '', item.status || ''].join(' '), time: item.dateCreated || '', sortTime: item.dateCreated || '' }));
-    (db.focusRecords || []).forEach(item => items.push({ key: `focus-${item.id}`, section: 'home', badge: '理政时间', title: getFocusDisplayTitle(item), text: `${getFocusCategoryName(item.categoryId)} ${item.subCategory || ''} ${focusRangeText(item)}`, time: item.endAt || item.date || '', sortTime: item.endAt || item.date || '' }));
+    getDisplayFocusRecords().forEach(item => items.push({ key: `focus-${item.id}`, section: 'home', badge: '理政时间', title: getFocusDisplayTitle(item), text: `${getFocusCategoryName(item.categoryId)} ${item.subCategory || ''} ${focusRangeText(item)}`, time: item.endAt || item.date || '', sortTime: item.endAt || item.date || '' }));
     (db.statusRecords || []).forEach(item => items.push({ key: `status-${item.id}`, section: 'home', badge: '状态打卡', title: item.period || '状态记录', text: item.text || '', time: item.fullTime || item.time || '', sortTime: item.time || '' }));
     return items;
 }
@@ -3386,7 +3405,7 @@ function renderDashboard() {
     const pending = getPendingTodos();
     const sync = getSyncSummary();
     setText('dash-focus-time', formatTime(total));
-    setText('dash-focus-title', running || total ? getFocusDisplayTitle(db.activeTimer) : '还没有开始计时');
+    setText('dash-focus-title', running || total ? getFocusDisplayTitle(db.activeTimer) : '手动计时未开启');
     setClassToggle('dash-focus-dot', 'good', running);
     setClassToggle('dash-focus-dot', 'warn', !running && total > 0);
     setText('dash-today-focus', formatMinutesHuman(todayMinutes));
@@ -3412,7 +3431,7 @@ function renderFocusHeatmap() {
     const box = document.getElementById('focus-heatmap');
     if (!box) return;
     const byDay = {};
-    (db.focusRecords || []).forEach(r => {
+    getDisplayFocusRecords().forEach(r => {
         const key = getDateKey(r.date || r.endAt);
         byDay[key] = (byDay[key] || 0) + (r.seconds || 0);
     });
@@ -3471,7 +3490,7 @@ function renderStudioFocusControls() {
     const studioInput = document.getElementById('studio-focus-subcategory');
     if (studioInput && document.activeElement !== studioInput) studioInput.value = db.activeTimer.subCategory || '';
 }
-function renderFocusStudio() {
+function renderFocusStudio(keepInputs = false) {
     const total = getTimerTotalSeconds();
     const todayMinutes = getTodayFocusMinutes();
     setText('studio-clock', formatTime(total));
@@ -3486,7 +3505,7 @@ function renderFocusStudio() {
     }
     setText('studio-sync-text', sync.state);
     setText('studio-sync-note', sync.detail);
-    renderStudioFocusControls();
+    if (!keepInputs) renderStudioFocusControls();
     renderFocusHeatmap();
 }
 function syncFocusInputs(source) {
@@ -3917,7 +3936,7 @@ function editFocusRecord(id) {
 function deleteFocusRecord(id) { if (confirm('确定删除这条纪要吗？')) { db.focusRecords = db.focusRecords.filter(r => String(r.id) !== String(id)); persist(); renderFocusToday(); updateOverviewStats(); renderStats(); } }
 function renderFocusToday() {
     const todayKey = getDateKey(); const ul = document.getElementById('list-focus-today'); ul.innerHTML = '';
-    const recs = (db.focusRecords || []).filter(r => r.date && getDateKey(r.date) === todayKey).sort((a,b) => String(b.endAt || b.date).localeCompare(String(a.endAt || a.date)));
+    const recs = getDisplayFocusRecords().filter(r => r.date && getDateKey(r.date) === todayKey).sort((a,b) => String(b.endAt || b.date).localeCompare(String(a.endAt || a.date)));
     if (!recs.length) { ul.innerHTML = '<li style="font-size:13px; color:var(--text-muted); text-align:center; padding: 18px 0;">暂无记录，快去开启理政吧</li>'; return; }
     recs.forEach(r => {
         const recId = escapeJsString(r.id);
@@ -3928,16 +3947,21 @@ function renderFocusToday() {
             </div>
             <div style="display:flex; align-items:center; gap:12px; margin-left:12px;">
                 <div class="focus-duration">${formatSecondsHuman(r.seconds || 0)}</div>
-                <div class="action-group">
+                ${r.isAuto ? '' : `<div class="action-group">
                     <span class="text-btn edit" onclick="editFocusRecord('${recId}')">${ICON_EDIT}</span>
                     <span class="text-btn delete" onclick="deleteFocusRecord('${recId}')">${ICON_DELETE}</span>
-                </div>
+                </div>`}
             </div></li>`;
     });
 }
 function updateOverviewStats() {
-    const todayKey = getDateKey(); db.focusTarget = parseInt(document.getElementById('focus-target').value) || 240;
-    const mins = Math.floor((db.focusRecords || []).filter(r => r.date && getDateKey(r.date) === todayKey).reduce((s, r) => s + (r.seconds || 0), 0) / 60);
+    db.focusTarget = parseInt(document.getElementById('focus-target').value) || 240;
+    refreshFocusSummary();
+}
+function refreshFocusSummary(keepInputs = false) {
+    const todayKey = getDateKey();
+    DiaryFocus.paint();
+    const mins = getTodayFocusMinutes();
     const progressText = document.getElementById('progress-text');
     const progressBar = document.getElementById('progress-bar');
     if (progressText) progressText.textContent = `${mins}/${db.focusTarget} 分钟`;
@@ -3949,7 +3973,7 @@ function updateOverviewStats() {
     const todoRate = document.getElementById('stat-todo-rate');
     if (todoRate) todoRate.textContent = `${tds.length ? Math.round((tds.filter(t => t.status === 'done').length / tds.length) * 100) : 0}%`;
     renderDashboard();
-    renderFocusStudio();
+    renderFocusStudio(keepInputs);
 }
 function selectStatusTab(idx) { activeStatusTab = idx; document.querySelectorAll('#tab-0, #tab-1, #tab-2').forEach((el, i) => el.classList.toggle('active', i === idx)); }
 function updateCheckinUI() { const todayKey = getDateKey(); const checks = db.checkins[todayKey] || [0, 0, 0]; document.querySelectorAll('#tab-0, #tab-1, #tab-2').forEach((el, i) => el.classList.toggle('checked', !!checks[i])); }
@@ -4140,7 +4164,7 @@ function collectFocusCategoryTree(period) {
     const month = now.getMonth();
     const todayKey = getDateKey(now);
     const bucket = {};
-    (db.focusRecords || []).forEach(r => {
+    getDisplayFocusRecords().forEach(r => {
         if (!r?.date) return;
         const d = new Date(r.date);
         if (Number.isNaN(d.getTime())) return;
@@ -4151,8 +4175,8 @@ function collectFocusCategoryTree(period) {
         if (!include) return;
         const categoryId = r.categoryId || getFocusCategories()[0]?.id;
         const sub = (r.subCategory || r.topic || '未命名事项').trim() || '未命名事项';
-        const minutes = Math.max(1, Math.round((r.seconds || 0) / 60));
-        if (!bucket[categoryId]) bucket[categoryId] = { categoryId, name: getFocusCategoryName(categoryId), color: getFocusCategoryColor(categoryId), totalMinutes: 0, subs: {} };
+        const minutes = (r.seconds || 0) / 60;
+        if (!bucket[categoryId]) bucket[categoryId] = { categoryId, name: getFocusCategoryName(categoryId), color: getFocusCategoryColor(categoryId), totalMinutes: 0, subs: Object.create(null) };
         bucket[categoryId].totalMinutes += minutes;
         bucket[categoryId].subs[sub] = (bucket[categoryId].subs[sub] || 0) + minutes;
     });
@@ -4227,8 +4251,8 @@ function renderStats() {
     const st = { w: {m:0}, m: {m:0}, y: {m:0} }; const now = new Date(); const y = now.getFullYear(), mo = now.getMonth();
     const weekStart = getMondayWeekStart(now);
     const check = (ds, p) => { const d = new Date(ds); if (p === 'y') return d.getFullYear() === y; if (p === 'm') return d.getFullYear() === y && d.getMonth() === mo; return d >= weekStart; };
-    (db.focusRecords||[]).forEach(r => ['w','m','y'].forEach(p => { if (r.date && check(r.date, p)) st[p].m += Math.floor((r.seconds || 0)/60); }));
-    ['w','m','y'].forEach(p => { document.getElementById(`stat-${p}-time`).textContent = formatMinutesHuman(st[p].m); });
+    getDisplayFocusRecords().forEach(r => ['w','m','y'].forEach(p => { if (r.date && check(r.date, p)) st[p].m += (r.seconds || 0); }));
+    ['w','m','y'].forEach(p => { document.getElementById(`stat-${p}-time`).textContent = formatMinutesHuman(Math.floor(st[p].m/60)); });
     drawTrendChart();
     renderFocusDistributionCharts();
     if(typeof renderFocusTimeline==="function") renderFocusTimeline();
@@ -4257,7 +4281,7 @@ function drawTrendChart() {
         const dayKey = getDateKey(d);
         dts.push(`${d.getMonth()+1}/${d.getDate()}`);
         weekLabels.push(`周${'日一二三四五六'[d.getDay()]}`);
-        cts.push(Math.floor((db.focusRecords||[]).filter(r => r.date && getDateKey(r.date) === dayKey).reduce((sum, r) => sum + (r.seconds || 0), 0) / 60));
+        cts.push(Math.floor(getDisplayFocusRecords().filter(r => r.date && getDateKey(r.date) === dayKey).reduce((sum, r) => sum + (r.seconds || 0), 0) / 60));
     }
     const plotW = Math.max(1, w - padL - padR);
     const plotH = Math.max(1, h - padT - padB);
@@ -4408,7 +4432,7 @@ function renderFocusTimeline(){
     var dayEnd   = new Date(_tl2Date); dayEnd.setHours(24,0,0,0);
 
     var segments = [];
-    (db.focusRecords||[]).forEach(function(r){
+    getDisplayFocusRecords().forEach(function(r){
         var endTs   = r.endAt ? new Date(r.endAt) : (r.date ? new Date(r.date) : null);
         var startTs = r.startAt ? new Date(r.startAt) : null;
         if(!startTs && endTs && r.seconds) startTs = new Date(endTs.getTime()-r.seconds*1000);
@@ -4436,6 +4460,7 @@ function renderFocusTimeline(){
         var catName = getFocusCategoryName(cid);
         var taskName = seg.subCategory || catName || '未命名事项';
         return {
+            isAuto: seg.rec.isAuto,
             id: seg.rec && seg.rec.id,
             categoryName: catName,
             taskName: taskName,
@@ -4462,10 +4487,10 @@ function renderFocusTimeline(){
                 '</div>' +
                 '<div class="tl2-task-side">' +
                     '<span class="tl2-task-dur">'+_tl2FmtShort(task.totalSec)+'</span>' +
-                    '<span class="tl2-task-actions">' +
+                    (task.isAuto ? '' : '<span class="tl2-task-actions">' +
                         '<span class="text-btn edit" onclick="editFocusRecord(\''+recId+'\')">'+ICON_EDIT+'</span>' +
                         '<span class="text-btn delete" onclick="deleteFocusRecord(\''+recId+'\')">'+ICON_DELETE+'</span>' +
-                    '</span>' +
+                    '</span>') +
                 '</div>';
             listEl.appendChild(row);
         });
@@ -4533,7 +4558,7 @@ function renderFocusTimeline(){
                         });
                         tip.innerHTML =
                             '<strong>'+_tl2Pad(Math.floor(cellMinSnap/60))+':'+_tl2Pad(cellMinSnap%60)+'</strong><br>' +
-                            [...new Set(lines)].join('<br>');
+                            [...new Set(lines)].map(escapeHtml).join('<br>');
                         tip.style.display = 'block';
                     });
                     cell.addEventListener('mousemove', function(e){
@@ -5528,6 +5553,7 @@ function renderFocusTimeline(){
                 try{ updateCloudUI(); }catch(e){}
                 if(account) try{ startTimerCloudSyncLoop(); syncTimerWithCloud({ silent: true }); }catch(e){}
             }
+            DiaryFocus.pull();
 
             const pending = getPendingAction();
             if(!pending) return;
@@ -5674,6 +5700,7 @@ function renderFocusTimeline(){
             await ensureMicrosoftAccountFixed(false);
             setPendingAction("");
             try{ updateCloudUI("Microsoft 账户已连接"); }catch(e){}
+            DiaryFocus.pull();
             try{ startTimerCloudSyncLoop(); syncTimerWithCloud({ silent: true }); }catch(e){}
             const lastLocal = db.__meta?.lastLocalWriteAt;
             const lastCloud = db.__meta?.lastCloudSyncAt;
