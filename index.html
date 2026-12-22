@@ -1193,29 +1193,69 @@ body {
 }
 .tl2-panel { container-type:inline-size; }
 .tl2-switch button { padding:0 2px; white-space:nowrap; }
-.tl2-topic-note { margin:3px 11px 7px; color:var(--tl-soft); font-size:11px; }
+.tl2-topic-note,.tl2-pick-bar {
+    display:flex; align-items:center; justify-content:space-between; gap:6px;
+    color:var(--tl-soft); font-size:12px;
+}
+.tl2-topic-note[hidden],.tl2-pick-bar[hidden] { display:none; }
+.tl2-topic-note { margin:3px 8px 7px; }
+.tl2-section #topic-new,.tl2-section .tl2-rename {
+    color:#206c62; font-weight:600; background:#e1f1ec; border:0;
+    border-radius:8px; font-size:12px; padding:6px 10px;
+}
+.tl2-section #topic-new:hover,.tl2-section .tl2-rename:hover { background:#d1eae4; }
 .tl2-topic { position:relative; border-top:1px solid #edf2f1; }
 .tl2-topic-toggle {
-    display:grid; width:100%; padding:10px 11px 12px; gap:4px 8px;
-    grid-template-columns:minmax(0,1fr) auto 13px; align-items:center;
+    display:grid; width:100%; padding:12px 10px; gap:5px 8px;
+    grid-template-columns:10px minmax(0,1fr) auto 13px; align-items:center;
     text-align:left; background:none; border:none; border-radius:11px;
 }
 .tl2-topic-toggle:hover,.tl2-topic-toggle[aria-expanded=true] { background:#f1f8f6; }
-.tl2-topic .tl2-task-name { grid-area:2/1/3/4; padding-right:58px; font-size:15px; }
+.tl2-topic .tl2-task-name { font-size:14px; }
 .tl2-topic .tl2-task-dur { color:var(--tl-accent); }
-.tl2-topic-time { color:var(--tl-soft); font-size:12px; font-weight:500; }
-.tl2-tools {
-    grid-area:3/1/4/4; font-size:12px; color:var(--tl-soft);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:52px;
-}
-.tl2-topic-toggle svg { grid-area:1/3; color:var(--tl-soft); }
+.tl2-tools { grid-column:2/5; font-size:12px; color:var(--tl-soft); line-height:28px; padding-right:48px; }
+.tl2-topic-toggle svg { color:var(--tl-soft); }
 .tl2-topic-toggle[aria-expanded=true] svg { transform:rotate(90deg); }
-.tl2-ribbon { grid-column:1/-1; display:flex; height:4px; border-radius:4px; overflow:hidden; margin-top:5px; }
-.tl2-section .tl2-rename {
-    position:absolute; right:9px; top:33px; font-size:12px; padding:6px 11px;
-    background:#e1f1ec; color:#206c62; font-weight:600; border:0; border-radius:9px;
+.tl2-topic .tl2-track { grid-column:2/5; height:4px; }
+.tl2-section .tl2-rename { position:absolute; right:9px; bottom:21px; }
+.tl2-topic-apps p { margin:3px 0 6px; font-size:12px; color:var(--tl-soft); line-height:1.6; }
+.tl2-topic-help { margin:12px 8px; padding:16px; border-radius:12px; background:#f4f8f7; font-size:12px; line-height:1.8; color:var(--tl-soft); }
+.tl2-topic-help strong { display:block; color:var(--tl-ink); font-size:13px; margin-bottom:4px; }
+.tl2-pick-bar { margin:0 0 10px; }
+.tl2-pick-info { flex:1; }
+.tl2-pick-bar button { padding:0 10px; height:29px; }
+.tl2-grid-outer.picking { user-select:none; -webkit-user-select:none; }
+.tl2-grid-outer.picking .tl2-cell { cursor:crosshair; touch-action:none; }
+.tl2-grid-outer.picking .tl2-cell.picked { outline:none; background:#d4eee7; }
+.tl2-grid-outer.picking .tl2-cell.picked .tl2-cell-fill { opacity:.9; }
+.tl2-grid-outer.picking .tl2-cell.picked::after { content:''; position:absolute; inset:0; }
+#topic-select,#topic-fields input {
+    min-width:0; padding:9px 10px; border-radius:9px; border:1px solid #c5dcd6;
+    background:white; color:#244746; outline-color:#267b71; font-size:15px; font-family:inherit;
 }
-.tl2-section .tl2-rename:hover { background:#d1eae4; }
+#topic-dialog [hidden] { display:none; }
+#topic-select { width:100%; margin:0 0 10px; }
+#topic-fields { max-height:28vh; overflow:auto; margin:6px 0; }
+#topic-fields>div { display:flex; align-items:center; gap:10px; font-size:12px; color:#617b7a; margin:6px 0; }
+#topic-fields input { flex:1; width:0; text-align:center; font-variant-numeric:tabular-nums; }
+#topic-range { line-height:1.6; }
+#topic-apps:not(:empty) { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
+#topic-apps span {
+    background:#f2f6f5; color:var(--tl-ink); font-size:12px; line-height:1.5;
+    padding:4px 8px; border-radius:6px; overflow-wrap:anywhere;
+}
+#topic-apps span::before {
+    content:''; display:inline-block; width:7px; height:7px; vertical-align:1px;
+    border-radius:50%; margin-right:6px; background:var(--tone);
+}
+.tl2-grid-outer.picking .tl2-cell.picked::after {
+    border:2px solid #14675e; border-radius:4px; background:#10a68c26;
+}
+@media(max-width:480px) {
+    .tl2-pick-bar { font-size:11px; gap:4px; }
+    .tl2-pick-bar button { padding:0 6px; font-size:11px; }
+    .tl2-section .tl2-wrap:has(.picking) { grid-template-rows:auto 510px; }
+}
 .tl2-topic-apps { padding:5px 12px 9px; }
 .tl2-topic-apps>div {
     display:grid; grid-template-columns:10px minmax(0,1fr) auto; align-items:center;
@@ -1226,7 +1266,7 @@ body {
     border:1px solid var(--tl-line); border-radius:18px; box-shadow:0 15px 60px #23423b35;
 }
 #topic-dialog::backdrop { background:#17393155; }
-#topic-dialog label { font-size:17px; font-weight:700; }
+#topic-label { font-size:17px; font-weight:700; }
 #topic-range { margin:6px 0 16px; font-size:13px; color:var(--tl-soft); }
 #topic-input {
     padding:11px 12px; border:1px solid #c5dcd6; border-radius:9px;
@@ -1237,9 +1277,9 @@ body {
 @container (max-width:320px) {
     .tl2-switch svg { display:none; }
     .tl2-switch button { font-size:12px; }
-    .tl2-topic-time,.tl2-topic .tl2-task-dur { font-size:11px; }
+    .tl2-topic .tl2-task-dur { font-size:11px; }
     .tl2-topic-toggle { padding-inline:6px; column-gap:4px; }
-    .tl2-topic-note { margin-inline:6px; }
+    .tl2-topic-note { margin-inline:6px; font-size:11px; }
 }
 @media(max-width: 780px) {
     .tl2-wrap { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 412px; gap:12px; }
@@ -1639,16 +1679,19 @@ body {
                                 <button type="button" id="tl2-summary-btn" aria-pressed="false" aria-controls="tl2-list" onclick="tl2View('summary')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>分类汇总</button>
                                 <button type="button" id="tl2-detail-btn" aria-pressed="false" aria-controls="tl2-list" onclick="tl2View('detail')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 3h1M6 3h8M2 8h1M6 8h8M2 13h1M6 13h8"/></svg>时间明细</button>
                             </div>
-                            <div id="tl2-topic-note" class="tl2-topic-note">休息满 10 分钟分段 · 只计学习用时</div>
+                            <div id="tl2-topic-note" class="tl2-topic-note"><span>长期主题 · 当日用时</span><button type="button" id="topic-new">＋ 新建主题</button></div>
                             <div class="tl2-list" id="tl2-list" tabindex="0" aria-label="当天专注记录"></div>
                         </div>
                         <div class="tl2-grid-outer" id="tl2-grid"></div>
                     </div>
                     <dialog id="topic-dialog" aria-labelledby="topic-label">
                         <form>
-                            <label id="topic-label" for="topic-input">这段时间在学什么？</label>
-                            <p id="topic-range"></p>
-                            <input id="topic-input" type="text" placeholder="例如，准备组会汇报" autocomplete="off" maxlength="60" required autofocus>
+                            <div id="topic-label"></div>
+                            <div id="topic-fields"></div>
+                            <p id="topic-range" aria-live="polite"></p>
+                            <div id="topic-apps"></div>
+                            <select id="topic-select" aria-label="选择长期主题"></select>
+                            <input id="topic-input" type="text" aria-label="主题名称" placeholder="输入主题名，例如准备组会" autocomplete="off" maxlength="60">
                             <footer>
                                 <button type="button" class="tl2-btn" id="topic-cancel" onclick="this.closest('dialog').close()">取消</button>
                                 <button type="submit" class="tl2-btn active" id="topic-save">保存</button>
@@ -1945,7 +1988,7 @@ body {
 let db = {
     cns: [], words: [], sport: [], food: [], drink: [],
     reading: [], movie: [], blog: [], memorableQuotes: [],
-    todos: [], focusRecords: [], studyTopics: [], loginDays: [], annualPlans: [],
+    todos: [], focusRecords: [], studyTopics: [], studyRanges: [], loginDays: [], annualPlans: [],
     statusRecords: [], checkins: {},
     literature: [], learning: [], // 新增学术模块
     focusShortcuts: ["📖 看文献", "✍️ 写论文", "💻 数据分析"],
@@ -2129,6 +2172,7 @@ function ensureDbCompatibility() {
         deviceId: db.activeTimer.deviceId || CLIENT_DEVICE_ID
     };
     if (!Array.isArray(db.studyTopics)) db.studyTopics = [];
+    if (!Array.isArray(db.studyRanges)) db.studyRanges = [];
     if (!Array.isArray(db.focusRecords)) db.focusRecords = [];
     db.focusRecords = db.focusRecords.map((rec, idx) => {
         if (!rec || typeof rec !== 'object') return rec;
@@ -2445,7 +2489,7 @@ async function loadCloudData() {
         if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
         revokeCloudImageObjectUrls();
         const remoteData = JSON.parse(await res.text());
-        db = { ...db, studyTopics: [], ...remoteData };
+        db = { ...db, studyTopics: [], studyRanges: [], ...remoteData };
         ensureDbCompatibility();
         await persist({ markDirty: false, skipAutoSave: true });
         document.getElementById('quote-text').innerText = db.quote;
@@ -2472,16 +2516,13 @@ async function saveCloudData(options = {}) {
         ensureDbCompatibility();
         updateCloudUI(auto ? '正在自动保存到云端...' : '正在保存到云端...');
         const accessToken = await getMicrosoftAccessToken();
-        try {
-            const remoteBeforeSave = await fetchCloudDatabaseSilent();
-            if (mergeStudyTopics(remoteBeforeSave?.studyTopics)) renderFocusTimeline();
-            if (remoteBeforeSave?.activeTimer && isRemoteTimerNewer(remoteBeforeSave.activeTimer)) {
-                db.activeTimer = remoteBeforeSave.activeTimer;
-                db.focusRecords = mergeById(db.focusRecords, remoteBeforeSave.focusRecords, 'id');
-                ensureDbCompatibility();
-            }
-        } catch(e) {
-            console.warn('保存前计时状态核对失败:', e);
+        // 核对失败时保留本地修改，避免用旧副本覆盖另一台设备的主题和时间段。
+        const remoteBeforeSave = await readCloudDatabase(accessToken);
+        if (mergeStudyTopics(remoteBeforeSave)) renderFocusTimeline();
+        if (remoteBeforeSave?.activeTimer && isRemoteTimerNewer(remoteBeforeSave.activeTimer)) {
+            db.activeTimer = remoteBeforeSave.activeTimer;
+            db.focusRecords = mergeById(db.focusRecords,remoteBeforeSave.focusRecords,'id');
+            ensureDbCompatibility();
         }
         const migratedCount = await migrateInlineImagesToOneDrive(auto);
         db.__meta.lastCloudSyncAt = new Date().toISOString();
@@ -2516,7 +2557,10 @@ async function fetchCloudDatabaseSilent() {
     } catch(e) {
         return null;
     }
-    const accessToken = tokenResp.accessToken;
+    return readCloudDatabase(tokenResp.accessToken);
+}
+
+async function readCloudDatabase(accessToken) {
     const res = await fetch(ONEDRIVE_DB_URL, { headers: { Authorization: `Bearer ${accessToken}` } });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
@@ -2530,19 +2574,25 @@ function mergeById(localItems, remoteItems, key = 'id') {
     return Array.from(map.values()).filter(Boolean);
 }
 
-// 名字单独同步，修改主题无需启动或停止计时器。
+// 名称按修改时间同步。每次框选有独立标识，跨设备同步后按操作顺序计算交集。
 function mergeStudyTopics(remote) {
-    if (!Array.isArray(remote) || !remote.length) return false;
-    const byId = new Map(db.studyTopics.map(item => [item.id,item]));
-    let changed = false;
-    for (const item of remote) {
-        const local = byId.get(item.id);
-        if (!local || item.updatedAt > local.updatedAt) {
-            byId.set(item.id,item);
-            changed = true;
+    let changed=false;
+    for (const field of ['studyTopics','studyRanges']) {
+        if (!Array.isArray(remote?.[field])) continue;
+        const byId=new Map(db[field].map(item=>[item.id,item]));
+        let update=false;
+        for (const item of remote[field]) {
+            const old=byId.get(item.id);
+            if (!old || item.updatedAt>old.updatedAt) {
+                byId.set(item.id,item);
+                update=true;
+            }
+        }
+        if (update) {
+            db[field]=[...byId.values()];
+            changed=true;
         }
     }
-    if (changed) db.studyTopics = [...byId.values()];
     return changed;
 }
 
@@ -2567,7 +2617,7 @@ async function syncTimerWithCloud(options = {}) {
         const remote = await fetchCloudDatabaseSilent();
         if (!remote) return false;
         ensureDbCompatibility();
-        const topicsChanged = mergeStudyTopics(remote.studyTopics);
+        const topicsChanged = mergeStudyTopics(remote);
         if (topicsChanged) renderFocusTimeline();
         const remoteTimer = remote.activeTimer || {};
         if (isRemoteTimerNewer(remoteTimer)) {
@@ -4331,14 +4381,14 @@ function exportData() {
 }
 function importData(e) {
     const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
-    rd.onload = async ev => { try { if (confirm("确定要覆盖当前所有数据吗？此操作不可逆。")) { revokeCloudImageObjectUrls(); db = { ...db, studyTopics: [], ...JSON.parse(ev.target.result) }; ensureDbCompatibility(); await persist(); renderAll(); updateCloudUI(); alert("恢复成功！"); } } catch(err) { alert("格式错误，请检查文件是否为有效的 JSON 备份"); } };
+    rd.onload = async ev => { try { if (confirm("确定要覆盖当前所有数据吗？此操作不可逆。")) { revokeCloudImageObjectUrls(); db = { ...db, studyTopics: [], studyRanges: [], ...JSON.parse(ev.target.result) }; ensureDbCompatibility(); await persist(); renderAll(); updateCloudUI(); alert("恢复成功！"); } } catch(err) { alert("格式错误，请检查文件是否为有效的 JSON 备份"); } };
     rd.readAsText(f); e.target.value = '';
 }
 
 // ============================================================
 // 专注时间轴。只把合并的记录用于左侧列表，网格始终保留各段的实际位置。
 let _tl2Date = new Date();
-const tl2State = { day:'', view:'topic', selected:null };
+const tl2State = { day:'', view:'topic', selected:null, chosen:new Set() };
 const tl2Palette = new Map(Object.entries({
     'PowerPoint':'#DE805F', 'WPS':'#5185BE', 'Word':'#487AC1', '小绿鲸':'#519BC6',
     'Zotero':'#CC6375', 'ChatGPT 网页':'#318E83', 'ChatGPT 客户端':'#247870',
@@ -4385,6 +4435,7 @@ function tl2PickDate(value) {
 function tl2View(view) {
     if (tl2State.view === view) return;
     tl2State.view = view;
+    tl2State.chosen.clear();
     tl2State.selected = null;
     document.getElementById('tl2-list').scrollTop = 0;
     renderFocusTimeline();
@@ -4394,13 +4445,14 @@ function tl2Data(day) {
     const end = new Date(start);
     end.setDate(end.getDate()+1);
     const raw = [];
-    for (const rec of getDisplayFocusRecords()) {
+    const records=getDisplayFocusRecords();
+    for (const rec of records) {
         const range = getFocusRange(rec);
         if (!range.start || !range.end || range.start >= end || range.end <= start) continue;
         const a = Math.max(+range.start,+start), b = Math.min(+range.end,+end);
         if (b <= a) continue;
         // 手动计时可能经历暂停，优先使用记录内保存的有效秒数。
-        const seconds = Math.min(rec.seconds ?? (b-a)/1000,(b-a)/1000);
+        const seconds = studySeconds(rec,+range.start,+range.end)*(b-a)/(range.end-range.start);
         if (seconds <= 0) continue;
         const date = new Date(a).toISOString();
         raw.push({...rec,date,startAt:date,endAt:new Date(b).toISOString(),seconds});
@@ -4428,134 +4480,379 @@ function tl2Data(day) {
         const b = (Date.parse(rec.endAt)-start)/1000;
         for (let i = Math.floor(a/600); i < Math.ceil(b/600) && i < cells.length; i++) {
             const part = Math.min(b,(i+1)*600) - Math.max(a,i*600);
-            cells[i].set(key,(cells[i].get(key) || 0) + part);
+            cells[i].set(key,(cells[i].get(key) || 0) + part*rec.seconds/(b-a));
         }
     }
-    const blocks = studyBlocks(raw,day,start,groups);
-    return {start, details, groups, total, cells, blocks};
+    const topics=tl2State.view==='topic' ? studySummary(records,start,end,groups) : null;
+    return {start, details, groups, total, cells, raw, blocks:topics?.blocks, topicCells:topics?.cells};
 }
-// 每个名字绑定当天的一条记录，避免补录较早的时段后主题错位。
-function studyBlocks(raw, day, start, groups) {
-    const ordered = raw.slice().sort((a,b) => Date.parse(a.startAt)-Date.parse(b.startAt));
-    const anchors = new Map();
-    const records = new Map(ordered.map(r => [r.id,r]));
-    for (const saved of db.studyTopics) {
-        if (saved.day !== day) continue;
-        // 手动补录可能切掉自动记录的开头，此时沿用原时段里仍在的记录。
-        const anchor = records.get(saved.anchorId) || ordered.find(r =>
-            Date.parse(r.startAt) < saved.end && Date.parse(r.endAt) > saved.start);
-        if (anchor && (!anchors.has(anchor) || anchors.get(anchor).updatedAt < saved.updatedAt))
-            anchors.set(anchor, saved);
-    }
-    const blocks = new Map();
-    let block;
-    for (const rec of ordered) {
-        const a = Date.parse(rec.startAt), b = Date.parse(rec.endAt);
-        const saved = anchors.get(rec);
-        // 迟到的记录即使填满空档，也保留两个已起名的主题。
-        if (!block || a-block.end >= 10*60*1000 || (saved && block.saved)) {
-            const key = 'block:'+day+':'+rec.id;
-            block = {key,day,start:a,end:b,anchorId:rec.id,seconds:0,apps:new Map(),cells:new Map(),
-                name:'学习时段 '+(blocks.size+1), color:'#267b71'};
-            blocks.set(key,block);
-        }
-        if (saved) {
-            block.saved = saved;
-            block.name = saved.title;
-        }
-        block.end = Math.max(block.end,b);
-        block.seconds += rec.seconds;
-        const key = tl2Key(rec);
-        if (!block.apps.has(key)) {
-            const group = groups.get(key);
-            block.apps.set(key,{name:group.name, color:group.color, seconds:0});
-        }
-        block.apps.get(key).seconds += rec.seconds;
-        for (let i=Math.floor((a-start)/600000);i<Math.ceil((b-start)/600000);i++) {
-            if (!block.cells.has(i)) block.cells.set(i,new Set());
-            block.cells.get(i).add(key);
-        }
-    }
-    for (const item of blocks.values()) {
-        item.range = tl2Range(item.start,item.end,start);
-        item.apps = [...item.apps.values()].sort((a,b) => b.seconds-a.seconds);
-    }
-    return blocks;
-}
-
-function nameStudyBlock(block) {
-    const dialog = document.getElementById('topic-dialog');
-    const input = document.getElementById('topic-input');
-    const save = document.getElementById('topic-save');
-    const id = block.saved?.id ?? block.day+':'+block.anchorId;
-    document.getElementById('topic-range').textContent = block.day+'   '+block.range+' · '+tl2Length(block.seconds);
-    input.value = block.saved?.title || '';
-    input.oninput = () => { save.disabled = !input.value.trim(); };
-    save.disabled = !input.value.trim();
-    dialog.querySelector('form').onsubmit = async e => {
-        e.preventDefault();
-        const title = input.value.trim();
-        if (!title || save.disabled) return;
-        const current = db.studyTopics.find(t => t.id === id);
-        if (current && current.updatedAt !== block.saved?.updatedAt && current.title !== title) {
-            alert('这段学习的名字刚刚更新为“'+current.title+'”。请取消后重新打开。');
-            return;
-        }
-        save.disabled = true;
-        const topic = {id,day:block.day,anchorId:block.saved?.anchorId ?? block.anchorId,
-            start:block.start,end:block.end,title,updatedAt:new Date().toISOString()};
-        db.studyTopics = db.studyTopics.filter(t => t.id !== id).concat(topic);
-        if (!await persist()) {
-            db.studyTopics = db.studyTopics.filter(t => t !== topic);
-            if (current) db.studyTopics.push(current);
-            save.disabled = false;
-            return;
-        }
-        dialog.close();
-        renderFocusTimeline();
+// 将用户选定的区间按先后顺序叠加，交叠处只保留最后一次归类。
+// 旧版只有用户亲自起过名的时段才有起止时间，改名不改变归类顺序。
+function studyTimeline(topics,operations) {
+    const events = [];
+    const add = (start,end,id,order) => {
+        if (!(start < end)) return;
+        const span = {id,order};
+        events.push({at:start,span,begin:true},{at:end,span,begin:false});
     };
-    dialog.showModal();
-    input.select();
+    for (const t of topics) add(t.start,t.end,t.id,'0'+t.id);
+    for (const op of operations) {
+        for (const [a,b] of op.ranges) add(a,b,op.topicId,'1'+op.updatedAt+op.id);
+    }
+    events.sort((a,b)=>a.at-b.at);
+    const active = new Set(), timeline = [];
+    let previous;
+    for (const e of events) {
+        if (active.size && previous < e.at) {
+            let latest;
+            for (const s of active) if (!latest || latest.order<s.order) latest=s;
+            const last=timeline.at(-1);
+            if (last && last.end===previous && last.id===latest.id) last.end=e.at;
+            else if (latest.id !== null) timeline.push({start:previous,end:e.at,id:latest.id});
+        }
+        if (e.begin) active.add(e.span);
+        else active.delete(e.span);
+        previous=e.at;
+    }
+    return timeline;
 }
-
-function tl2Topic(block, list, data) {
-    const box = document.createElement('div');
-    box.className = 'tl2-topic';
-    const open = tl2State.selected === block.key;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'tl2-topic-toggle';
+function eachStudyPart(timeline,from,to,visit) {
+    let left=0, right=timeline.length;
+    while (left<right) {
+        const mid=(left+right)>>>1;
+        if (timeline[mid].end<=from) left=mid+1;
+        else right=mid;
+    }
+    for (let i=left;i<timeline.length && timeline[i].start<to;i++) {
+        const span=timeline[i];
+        if (from<span.start) visit(from,span.start,null);
+        const end=Math.min(to,span.end);
+        visit(Math.max(from,span.start),end,span.id);
+        from=end;
+    }
+    if (from<to) visit(from,to,null);
+}
+function chosenRanges(chosen,start) {
+    const ranges=[];
+    for (const i of [...chosen].sort((a,b)=>a-b)) {
+        const a=+start+i*600000, b=a+600000;
+        if (ranges.at(-1)?.[1]===a) ranges.at(-1)[1]=b;
+        else ranges.push([a,b]);
+    }
+    return ranges;
+}
+// 旧手动记录只保留净时长，按区间占比分摊，分段后总时长不变。
+function studySeconds(rec,a,b) {
+    const duration=b-a;
+    return Math.min(duration/1000,rec.seconds ?? duration/1000);
+}
+function studySummary(records,start,end,groups) {
+    const timeline=studyTimeline(db.studyTopics,db.studyRanges);
+    const blocks=new Map();
+    const tones=['#318E83','#8771C7','#CE7755','#428EBC','#C36180','#728F53','#B88333'];
+    const create=(key,name,color,saved)=>blocks.set(key,{
+        key,name,color,saved,seconds:0,total:0,apps:new Map(),ranges:[]
+    });
+    create('unassigned','未归类','#87a6a3',null);
+    db.studyTopics.forEach((t,i)=>create(t.id,t.title,tones[i%tones.length],t));
+    const cells=Array.from({length:144},()=>new Map());
+    for (const rec of records) {
+        const range=getFocusRange(rec);
+        if (!range.start || !range.end || range.start>=range.end) continue;
+        const a=+range.start,b=+range.end;
+        const rate=studySeconds(rec,a,b)/(b-a);
+        if (!(rate>0)) continue;
+        eachStudyPart(timeline,a,b,(from,to,id)=>{
+            const block=blocks.get(id ?? 'unassigned');
+            block.total+=(to-from)*rate;
+            const lo=Math.max(+start,from), hi=Math.min(+end,to);
+            if (lo>=hi) return;
+            const seconds=(hi-lo)*rate;
+            block.seconds+=seconds;
+            const key=tl2Key(rec);
+            if (!block.apps.has(key)) {
+                const group=groups.get(key);
+                block.apps.set(key,{name:group.name,color:group.color,seconds:0});
+            }
+            block.apps.get(key).seconds+=seconds;
+            for (let i=Math.floor((lo-start)/600000);i<Math.ceil((hi-start)/600000) && i<144;i++) {
+                const edge=+start+i*600000;
+                const part=(Math.min(hi,edge+600000)-Math.max(lo,edge))*rate;
+                cells[i].set(block.key,(cells[i].get(block.key)||0)+part);
+            }
+        });
+    }
+    for (const span of timeline) {
+        const a=Math.max(span.start,+start), b=Math.min(span.end,+end);
+        if (a<b) blocks.get(span.id).ranges.push(tl2Range(a,b,start));
+    }
+    return {blocks,cells};
+}
+function tl2Topic(block,list,data) {
+    const box=document.createElement('div');
+    box.className='tl2-topic';
+    box.dataset.topic=block.key;
+    box.style.setProperty('--tone',block.color);
+    const open=tl2State.selected===block.key;
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='tl2-topic-toggle';
     btn.setAttribute('aria-expanded',String(open));
-    const apps = block.apps;
-    const tools = apps.slice(0,3).map(app => app.name.split(' · ')[0]).join('、') +
-        (apps.length>3 ? ' 等'+apps.length+'项' : '');
-    btn.innerHTML = '<span class="tl2-topic-time">'+block.range+'</span>'+
+    const meta=block.saved ? '累计 '+tl2Length(block.total) : '框选时间后归入主题';
+    btn.innerHTML='<span class="tl2-task-dot"></span><span class="tl2-task-name">'+escapeHtml(block.name)+'</span>'+
         '<span class="tl2-task-dur">'+tl2Length(block.seconds)+'</span>'+
-        '<span class="tl2-task-name">'+escapeHtml(block.name)+'</span>'+
-        '<span class="tl2-tools">'+escapeHtml(tools)+'</span>'+
         '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>'+
-        '<span class="tl2-ribbon">'+apps.map(app => '<i style="flex:'+app.seconds+';background:'+app.color+'"></i>').join('')+'</span>';
-    btn.onclick = () => tl2Toggle(list,data,box,block.key);
-    const rename = document.createElement('button');
-    rename.type = 'button';
-    rename.className = 'tl2-rename';
-    rename.textContent = block.saved ? '改名' : '起名';
-    rename.setAttribute('aria-label',rename.textContent+' · '+block.range);
-    rename.onclick = () => nameStudyBlock(block);
-    box.append(btn,rename);
+        '<span class="tl2-tools">'+meta+'</span>'+
+        '<span class="tl2-track"><i style="width:'+(data.total?100*block.seconds/data.total:0)+'%"></i></span>';
+    btn.onclick=()=>tl2Toggle(list,data,box,block.key);
+    box.append(btn);
+    if (block.saved) {
+        const rename=document.createElement('button');
+        rename.type='button';
+        rename.className='tl2-rename';
+        rename.textContent='改名';
+        rename.setAttribute('aria-label','改名 · '+block.name);
+        rename.onclick=()=>editStudyTopic(data,block.saved);
+        box.append(rename);
+    }
     if (open) {
-        const rows = document.createElement('div');
-        rows.className = 'tl2-topic-apps';
-        for (const app of apps) {
-            const row = document.createElement('div');
+        const rows=document.createElement('div');
+        rows.className='tl2-topic-apps';
+        if (block.ranges.length || !block.seconds) {
+            const times=document.createElement('p');
+            times.textContent=block.ranges.join('、') || '当天暂无记录';
+            rows.append(times);
+        }
+        for (const app of [...block.apps.values()].sort((a,b)=>b.seconds-a.seconds)) {
+            const row=document.createElement('div');
             row.style.setProperty('--tone',app.color);
-            row.innerHTML = '<span class="tl2-task-dot"></span><span>'+escapeHtml(app.name)+'</span>'+
+            row.innerHTML='<span class="tl2-task-dot"></span><span>'+escapeHtml(app.name)+'</span>'+
                 '<strong>'+tl2Length(app.seconds)+'</strong>';
             rows.append(row);
         }
         box.append(rows);
     }
     return box;
+}
+function editStudyTopic(data,existing=null,assign=false) {
+    const el=id=>document.getElementById('topic-'+id);
+    const dialog=el('dialog'),input=el('input'),save=el('save'),select=el('select');
+    const fields=el('fields'), hint=el('range');
+    const day=tl2State.day, start=+data.start;
+    el('label').textContent=assign?'归入学习主题':existing?'修改主题名称':'新建长期主题';
+    select.hidden=!assign;
+    select.replaceChildren(new Option('＋ 新建长期主题',''));
+    for (const t of db.studyTopics) {
+        const duplicate=t.day && db.studyTopics.some(other=>other!==t && other.title===t.title);
+        const extra=duplicate?' · '+t.day+' '+new Date(t.start).toTimeString().slice(0,5):'';
+        select.add(new Option(t.title+extra,t.id));
+    }
+    select.add(new Option('移回未归类','unassigned'));
+    input.value=existing?.title || '';
+    input.hidden=false;
+    fields.replaceChildren();
+    const ranges=assign?chosenRanges(tl2State.chosen,start):[];
+    for (const pair of ranges) {
+        const row=document.createElement('div');
+        for (const [i,stamp] of pair.entries()) {
+            const field=document.createElement('input');
+            field.type='text';
+            field.value=tl2Clock((stamp-start)/60000);
+            field.maxLength=5;
+            field.setAttribute('aria-label',i?'结束时间':'开始时间');
+            if (i) row.append('至');
+            row.append(field);
+        }
+        fields.append(row);
+    }
+    function readRanges() {
+        const chosen=[];
+        for (const row of fields.children) {
+            const [a,b]=[...row.children].map(field=>{
+                const time=field.value.trim();
+                if (!/^([01]?\d|2[0-3]):[0-5]\d$|^24:00$/.test(time)) return NaN;
+                const [h,m]=time.split(':').map(Number);
+                return start+(60*h+m)*60000;
+            });
+            if (!(a<b) || a<chosen.at(-1)?.[1]) return null;
+            chosen.push([a,b]);
+        }
+        return chosen;
+    }
+    function preview() {
+        input.hidden=!!select.value;
+        el('apps').replaceChildren();
+        save.disabled=!select.value && !input.value.trim();
+        const chosen=readRanges();
+        if (!assign) {
+            hint.textContent=existing?'改名后，所有日期都会显示新名称。':'建立后可在任意日期选用，也可以随时改名。';
+        } else if (!chosen) {
+            hint.textContent='请按先后顺序填写时间，例如 09:25 至 10:40，时段不能重叠。';
+            save.disabled=true;
+        } else {
+            let seconds=0,shared=false;
+            const spans=[],apps=new Map();
+            for (const [a,b] of chosen) {
+                let last=a;
+                for (const rec of data.raw) {
+                    const from=Date.parse(rec.startAt),to=Date.parse(rec.endAt);
+                    const overlap=Math.min(b,to)-Math.max(a,from);
+                    if (overlap<=0) continue;
+                    const part=rec.seconds*overlap/(to-from);
+                    seconds+=part;
+                    const key=tl2Key(rec);
+                    apps.set(key,(apps.get(key)||0)+part);
+                    if (overlap<to-from && rec.seconds*1000<to-from-0.01) shared=true;
+                    last=Math.max(last,Math.min(b,to));
+                }
+                // 只归类已有学习记录，避免今天尚未发生的时间被自动收入主题。
+                if (last>a) spans.push([a,Math.min(b,Math.max(Date.now(),last))]);
+            }
+            for (const [key,amount] of [...apps].sort((a,b)=>b[1]-a[1])) {
+                const tag=document.createElement('span');
+                const app=data.groups.get(key);
+                tag.style.setProperty('--tone',app.color);
+                tag.textContent=app.name.split(' · ')[0]+' '+tl2Length(amount);
+                el('apps').append(tag);
+            }
+            hint.textContent=seconds ? day+' · 实际学习 '+tl2Length(seconds)+'。已归类部分会移至所选主题。'+
+                (shared?'含暂停的手动记录按所选时长占比分摊。':'') : '选区内没有学习记录，请调整时间。';
+            if (!seconds) save.disabled=true;
+            return spans;
+        }
+    }
+    fields.oninput=select.onchange=input.oninput=preview;
+    preview();
+    dialog.querySelector('form').onsubmit=async e=>{
+        e.preventDefault();
+        const spans=preview();
+        if (save.disabled || day!==tl2State.day) return;
+        const title=input.value.trim();
+        const target=select.value || existing?.id || makeUid('topic');
+        if (!select.value && title!==existing?.title && db.studyTopics.some(t=>t.id!==target && t.title===title)) {
+            hint.textContent='已有同名主题，请直接选择它或换个名字。';
+            return;
+        }
+        if (existing && db.studyTopics.find(t=>t.id===target)?.updatedAt!==existing.updatedAt) {
+            hint.textContent='主题名刚刚更新，请取消后重新打开。';
+            return;
+        }
+        const updatedAt=new Date().toISOString();
+        const before=db.studyTopics;
+        const change=assign?{id:makeUid('span'),updatedAt,topicId:target==='unassigned'?null:target,ranges:spans}:null;
+        if (!select.value) {
+            const next={...existing,id:target,title,updatedAt};
+            db.studyTopics=existing ? before.map(t=>t.id===target?next:t) : before.concat(next);
+        }
+        if (change) db.studyRanges.push(change);
+        save.disabled=true;
+        if (!await persist()) {
+            db.studyTopics=before;
+            if (change) db.studyRanges=db.studyRanges.filter(r=>r!==change);
+            preview();
+            return;
+        }
+        dialog.close();
+        if (assign) tl2State.chosen.clear();
+        if (assign) tl2State.selected=null;
+        renderFocusTimeline();
+        const row=[...document.querySelectorAll('.tl2-topic')].find(el=>el.dataset.topic===target);
+        row?.scrollIntoView({block:'nearest'});
+        row?.animate([{background:'#d9f1e9'},{background:'transparent'}],{duration:1000});
+    };
+    dialog.showModal();
+    if (assign) select.focus();
+    else input.select();
+}
+// 拖动以时间先后为准，跨行时包含中间所有格。再次点选可取消。
+function bindStudyGrid(grid,data) {
+    const cells=[...grid.querySelectorAll('.tl2-cell')];
+    const hint=grid.querySelector('.tl2-grid-title strong');
+    const label=hint.textContent;
+    const assign=document.getElementById('topic-assign');
+    const clear=document.getElementById('topic-clear');
+    let drag=null;
+    function paint(chosen) {
+        let seconds=0;
+        cells.forEach((cell,i)=>{
+            const active=chosen.has(i);
+            cell.classList.toggle('picked',active);
+            if (cell.hasAttribute('role')) cell.setAttribute('aria-pressed',String(active));
+            if (active) for (const n of data.topicCells[i].values()) seconds+=n;
+        });
+        const ranges=chosenRanges(chosen,data.start);
+        const times=ranges.map(([a,b])=>tl2Range(a,b,data.start)).join('、');
+        hint.textContent=times || label;
+        hint.title=times || label;
+        clear.disabled=!chosen.size;
+        assign.disabled=!seconds;
+        grid.querySelector('.tl2-pick-info').textContent=chosen.size ?
+            (seconds ? '已选 '+ranges.length+' 段 · '+tl2Length(seconds) : '选区内暂无记录') : '拖动框选，可选多段';
+    }
+    function span(first,last) {
+        const next=new Set(tl2State.chosen);
+        const remove=first===last && next.has(first);
+        for (let i=Math.min(first,last);i<=Math.max(first,last);i++) {
+            if (remove) next.delete(i);
+            else next.add(i);
+        }
+        return next;
+    }
+    function update(last) {
+        if (drag.last===last) return;
+        drag.last=last;
+        drag.next=span(drag.first,last);
+        paint(drag.next);
+    }
+    const indexAt=e=>{
+        const box=cells[0].getBoundingClientRect();
+        const dx=cells[1].getBoundingClientRect().left-box.left;
+        const dy=cells[6].getBoundingClientRect().top-box.top;
+        const col=Math.max(0,Math.min(5,Math.round((e.clientX-box.left-box.width/2)/dx)));
+        const row=Math.max(0,Math.min(23,Math.round((e.clientY-box.top-box.height/2)/dy)));
+        return row*6+col;
+    };
+    cells.forEach((cell,i)=>{
+        cell.dataset.cell=i;
+        if (data.topicCells[i].size) {
+            cell.setAttribute('role','button');
+            cell.onkeydown=e=>{
+                if (e.key==='Escape') clear.click();
+                if (e.key===' ' || e.key==='Enter') {
+                    e.preventDefault();
+                    tl2State.chosen=span(i,i);
+                    paint(tl2State.chosen);
+                }
+            };
+        }
+    });
+    grid.onpointerdown=e=>{
+        const cell=e.target.closest('.tl2-cell');
+        if (!e.isPrimary || e.button!==0 || !cell) return;
+        e.preventDefault();
+        document.getElementById('tl2-tip').hidden=true;
+        grid.setPointerCapture(e.pointerId);
+        drag={first:Number(cell.dataset.cell),id:e.pointerId};
+        update(drag.first);
+    };
+    grid.onpointermove=e=>{ if (drag?.id===e.pointerId) update(indexAt(e)); };
+    grid.onpointerup=e=>{
+        if (drag?.id!==e.pointerId) return;
+        update(indexAt(e));
+        tl2State.chosen=drag.next;
+        drag=null;
+    };
+    grid.onlostpointercapture=grid.onpointercancel=e=>{
+        if (drag?.id!==e.pointerId) return;
+        drag=null;
+        paint(tl2State.chosen);
+    };
+    clear.onclick=()=>{
+        tl2State.chosen.clear();
+        paint(tl2State.chosen);
+    };
+    assign.onclick=()=>editStudyTopic(data,null,true);
+    paint(tl2State.chosen);
 }
 function tl2Toggle(list,data,box,key) {
     const offset = box.getBoundingClientRect().top;
@@ -4603,12 +4900,19 @@ function tl2RenderList(list, data) {
         document.getElementById('tl2-'+view+'-btn').setAttribute('aria-pressed',String(tl2State.view === view));
     }
     const fragment = document.createDocumentFragment();
-    if (!data.details.length) {
+    if (!topic && !data.details.length) {
         list.innerHTML = '<div class="tl2-empty">当天暂无专注记录</div>';
         return;
     }
     if (topic) {
+        document.getElementById('topic-new').onclick=()=>editStudyTopic(data);
         for (const block of data.blocks.values()) fragment.append(tl2Topic(block,list,data));
+        if (data.blocks.size===1) {
+            const help=document.createElement('div');
+            help.className='tl2-topic-help';
+            help.innerHTML='<strong>把学习时间归到同一个主题</strong>在时间格上拖动，或点选单格。可连续选择多段，再点「归类」。下次可直接选用已有主题。';
+            fragment.append(help);
+        }
     } else if (detail) {
         for (const rec of data.details) fragment.append(tl2Detail(rec,data,false));
     } else {
@@ -4645,6 +4949,9 @@ function tl2RenderList(list, data) {
 function tl2RenderGrid(grid,data) {
     const tip = document.getElementById('tl2-tip');
     tip.hidden = true;
+    const topic=tl2State.view==='topic';
+    grid.classList.toggle('picking',topic);
+    grid.onpointerdown=grid.onpointermove=grid.onpointerup=grid.onpointercancel=grid.onlostpointercapture=null;
     const selected = tl2Selected(data);
     grid.classList.toggle('filtered',!!selected);
     grid.style.setProperty('--selected',selected ? selected.color : 'transparent');
@@ -4653,28 +4960,38 @@ function tl2RenderGrid(grid,data) {
     grid.innerHTML = '<div class="tl2-grid-title"><strong>'+escapeHtml(heading)+'</strong><span>每格 10 分钟</span></div>'+
         '<div class="tl2-grid-head"><span></span><div class="tl2-grid-head-minutes">'+ticks+'</div></div>';
     const now = new Date();
+    if (topic) {
+        grid.insertAdjacentHTML('afterbegin','<div class="tl2-pick-bar"><span class="tl2-pick-info" aria-live="polite"></span>'+
+            '<button type="button" class="tl2-btn" id="topic-clear">清空选区</button>'+
+            '<button type="button" class="tl2-btn active" id="topic-assign">归类</button></div>');
+    }
     const minute = getDateKey(now)===tl2State.day ? now.getHours()*60+now.getMinutes() : -1;
     for(let hour=0;hour<24;hour++) {
         const row = document.createElement('div');
         row.className = 'tl2-hour-row' + (Math.floor(minute/60)===hour ? ' current' : '');
         row.innerHTML = '<span class="tl2-hour-label">'+String(hour).padStart(2,'0')+'</span><div class="tl2-cells"></div>';
         for(let col=0;col<6;col++) {
-            const i = hour*6+col, bucket = data.cells[i];
+            const i = hour*6+col, bucket = topic ? data.topicCells[i] : data.cells[i];
             const cell = document.createElement('div');
             cell.className = 'tl2-cell';
             const lines = [tl2Clock(i*10)+' – '+tl2Clock(i*10+10)];
             for (const [key,seconds] of bucket) {
-                const group = data.groups.get(key);
+                const group = (topic ? data.blocks : data.groups).get(key);
                 const fill = document.createElement('span');
                 fill.className = 'tl2-cell-fill';
                 fill.style.setProperty('--tone',group.color);
                 fill.style.flex = seconds+' 1 0';
-                if (selected?.cells ? selected.cells.get(i)?.has(key) : key===tl2State.selected) {
+                if (key===tl2State.selected) {
                     cell.classList.add('is-match');
                     fill.classList.add('selected');
                 }
                 cell.append(fill);
                 lines.push(group.name+' · '+tl2Length(seconds));
+            }
+            if (topic && bucket.size) {
+                for (const [key,seconds] of data.cells[i]) {
+                    lines.push(data.groups.get(key).name+' · '+tl2Length(seconds));
+                }
             }
             if (bucket.size) {
                 // 短暂使用的格子更浅，颜色比例只依据各软件的实际时段。
@@ -4704,6 +5021,7 @@ function tl2RenderGrid(grid,data) {
         }
         grid.append(row);
     }
+    if (topic) bindStudyGrid(grid,data);
 }
 function renderFocusTimeline() {
     const list = document.getElementById('tl2-list');
@@ -4712,6 +5030,7 @@ function renderFocusTimeline() {
     const data = tl2Data(day);
     if (tl2State.day !== day) {
         tl2State.day = day;
+        tl2State.chosen.clear();
         tl2State.selected = null;
         list.scrollTop = 0;
     }
