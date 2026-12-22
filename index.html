@@ -1191,6 +1191,56 @@ body {
     font-size:12px; white-space:pre-line; border-radius:10px; line-height:1.7; z-index:9999;
     box-shadow:0 6px 22px #26443f26; max-width:min(270px,88vw); overflow-wrap:anywhere;
 }
+.tl2-panel { container-type:inline-size; }
+.tl2-switch button { padding:0 2px; white-space:nowrap; }
+.tl2-topic-note { margin:3px 11px 7px; color:var(--tl-soft); font-size:11px; }
+.tl2-topic { position:relative; border-top:1px solid #edf2f1; }
+.tl2-topic-toggle {
+    display:grid; width:100%; padding:10px 11px 12px; gap:4px 8px;
+    grid-template-columns:minmax(0,1fr) auto 13px; align-items:center;
+    text-align:left; background:none; border:none; border-radius:11px;
+}
+.tl2-topic-toggle:hover,.tl2-topic-toggle[aria-expanded=true] { background:#f1f8f6; }
+.tl2-topic .tl2-task-name { grid-area:2/1/3/4; padding-right:58px; font-size:15px; }
+.tl2-topic .tl2-task-dur { color:var(--tl-accent); }
+.tl2-topic-time { color:var(--tl-soft); font-size:12px; font-weight:500; }
+.tl2-tools {
+    grid-area:3/1/4/4; font-size:12px; color:var(--tl-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:52px;
+}
+.tl2-topic-toggle svg { grid-area:1/3; color:var(--tl-soft); }
+.tl2-topic-toggle[aria-expanded=true] svg { transform:rotate(90deg); }
+.tl2-ribbon { grid-column:1/-1; display:flex; height:4px; border-radius:4px; overflow:hidden; margin-top:5px; }
+.tl2-section .tl2-rename {
+    position:absolute; right:9px; top:33px; font-size:12px; padding:6px 11px;
+    background:#e1f1ec; color:#206c62; font-weight:600; border:0; border-radius:9px;
+}
+.tl2-section .tl2-rename:hover { background:#d1eae4; }
+.tl2-topic-apps { padding:5px 12px 9px; }
+.tl2-topic-apps>div {
+    display:grid; grid-template-columns:10px minmax(0,1fr) auto; align-items:center;
+    gap:9px; padding:6px 0; font-size:12px; overflow-wrap:anywhere;
+}
+#topic-dialog {
+    padding:22px; margin:auto; width:min(380px,92vw); color:var(--tl-ink);
+    border:1px solid var(--tl-line); border-radius:18px; box-shadow:0 15px 60px #23423b35;
+}
+#topic-dialog::backdrop { background:#17393155; }
+#topic-dialog label { font-size:17px; font-weight:700; }
+#topic-range { margin:6px 0 16px; font-size:13px; color:var(--tl-soft); }
+#topic-input {
+    padding:11px 12px; border:1px solid #c5dcd6; border-radius:9px;
+    width:100%; font-size:16px; color:var(--tl-ink); outline-color:var(--tl-accent);
+}
+#topic-dialog footer { display:flex; justify-content:flex-end; gap:9px; margin-top:20px; }
+#topic-dialog button { padding:0 16px; height:36px; font-size:14px; }
+@container (max-width:320px) {
+    .tl2-switch svg { display:none; }
+    .tl2-switch button { font-size:12px; }
+    .tl2-topic-time,.tl2-topic .tl2-task-dur { font-size:11px; }
+    .tl2-topic-toggle { padding-inline:6px; column-gap:4px; }
+    .tl2-topic-note { margin-inline:6px; }
+}
 @media(max-width: 780px) {
     .tl2-wrap { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 412px; gap:12px; }
     .tl2-panel { max-height:330px; }
@@ -1585,13 +1635,26 @@ body {
                     <div class="tl2-wrap" id="tl2-wrap">
                         <div class="tl2-panel" id="tl2-panel">
                             <div class="tl2-switch" role="group" aria-label="列表视图">
-                                <button type="button" id="tl2-summary-btn" aria-pressed="true" aria-controls="tl2-list" onclick="tl2View('summary')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>分类汇总</button>
+                                <button type="button" id="tl2-topic-btn" aria-pressed="true" aria-controls="tl2-list" onclick="tl2View('topic')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M2 2h6l6 6-6 6-6-6z"/><circle cx="5.5" cy="5.5" r="1"/></svg>学习主题</button>
+                                <button type="button" id="tl2-summary-btn" aria-pressed="false" aria-controls="tl2-list" onclick="tl2View('summary')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>分类汇总</button>
                                 <button type="button" id="tl2-detail-btn" aria-pressed="false" aria-controls="tl2-list" onclick="tl2View('detail')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 3h1M6 3h8M2 8h1M6 8h8M2 13h1M6 13h8"/></svg>时间明细</button>
                             </div>
+                            <div id="tl2-topic-note" class="tl2-topic-note">休息满 10 分钟分段 · 只计学习用时</div>
                             <div class="tl2-list" id="tl2-list" tabindex="0" aria-label="当天专注记录"></div>
                         </div>
                         <div class="tl2-grid-outer" id="tl2-grid"></div>
                     </div>
+                    <dialog id="topic-dialog" aria-labelledby="topic-label">
+                        <form>
+                            <label id="topic-label" for="topic-input">这段时间在学什么？</label>
+                            <p id="topic-range"></p>
+                            <input id="topic-input" type="text" placeholder="例如，准备组会汇报" autocomplete="off" maxlength="60" required autofocus>
+                            <footer>
+                                <button type="button" class="tl2-btn" id="topic-cancel" onclick="this.closest('dialog').close()">取消</button>
+                                <button type="submit" class="tl2-btn active" id="topic-save">保存</button>
+                            </footer>
+                        </form>
+                    </dialog>
                     <div id="tl2-tip" role="tooltip" hidden></div>
                 </section>
 
@@ -1882,7 +1945,7 @@ body {
 let db = {
     cns: [], words: [], sport: [], food: [], drink: [],
     reading: [], movie: [], blog: [], memorableQuotes: [],
-    todos: [], focusRecords: [], loginDays: [], annualPlans: [],
+    todos: [], focusRecords: [], studyTopics: [], loginDays: [], annualPlans: [],
     statusRecords: [], checkins: {},
     literature: [], learning: [], // 新增学术模块
     focusShortcuts: ["📖 看文献", "✍️ 写论文", "💻 数据分析"],
@@ -2065,6 +2128,7 @@ function ensureDbCompatibility() {
         updatedAt: db.activeTimer.updatedAt || db.__meta?.lastLocalWriteAt || null,
         deviceId: db.activeTimer.deviceId || CLIENT_DEVICE_ID
     };
+    if (!Array.isArray(db.studyTopics)) db.studyTopics = [];
     if (!Array.isArray(db.focusRecords)) db.focusRecords = [];
     db.focusRecords = db.focusRecords.map((rec, idx) => {
         if (!rec || typeof rec !== 'object') return rec;
@@ -2364,7 +2428,7 @@ async function loadCloudData() {
         ensureDbCompatibility();
         const hasLocalData = [
             ...(db.words || []), ...(db.cns || []), ...(db.reading || []), ...(db.movie || []), ...(db.blog || []), ...(db.learning || []),
-            ...(db.memorableQuotes || []), ...(db.todos || []), ...(db.focusRecords || []), ...(db.statusRecords || []), ...(db.literature || [])
+            ...(db.memorableQuotes || []), ...(db.todos || []), ...(db.focusRecords || []), ...db.studyTopics, ...(db.statusRecords || []), ...(db.literature || [])
         ].length > 0;
         if (hasLocalData) {
             const ok = confirm('从云端读取会用云端数据覆盖当前本地数据。建议你先导出备份。是否继续？');
@@ -2381,7 +2445,7 @@ async function loadCloudData() {
         if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
         revokeCloudImageObjectUrls();
         const remoteData = JSON.parse(await res.text());
-        db = { ...db, ...remoteData };
+        db = { ...db, studyTopics: [], ...remoteData };
         ensureDbCompatibility();
         await persist({ markDirty: false, skipAutoSave: true });
         document.getElementById('quote-text').innerText = db.quote;
@@ -2398,7 +2462,11 @@ async function loadCloudData() {
 
 async function saveCloudData(options = {}) {
     const { silent = false, auto = false } = options;
-    if (cloudSyncInProgress) return;
+    if (cloudSyncInProgress) {
+        // 上一次上传尚未结束，保留这次自动保存请求。
+        if (auto) scheduleCloudAutoSave();
+        return;
+    }
     cloudSyncInProgress = true;
     try {
         ensureDbCompatibility();
@@ -2406,6 +2474,7 @@ async function saveCloudData(options = {}) {
         const accessToken = await getMicrosoftAccessToken();
         try {
             const remoteBeforeSave = await fetchCloudDatabaseSilent();
+            if (mergeStudyTopics(remoteBeforeSave?.studyTopics)) renderFocusTimeline();
             if (remoteBeforeSave?.activeTimer && isRemoteTimerNewer(remoteBeforeSave.activeTimer)) {
                 db.activeTimer = remoteBeforeSave.activeTimer;
                 db.focusRecords = mergeById(db.focusRecords, remoteBeforeSave.focusRecords, 'id');
@@ -2461,6 +2530,22 @@ function mergeById(localItems, remoteItems, key = 'id') {
     return Array.from(map.values()).filter(Boolean);
 }
 
+// 名字单独同步，修改主题无需启动或停止计时器。
+function mergeStudyTopics(remote) {
+    if (!Array.isArray(remote) || !remote.length) return false;
+    const byId = new Map(db.studyTopics.map(item => [item.id,item]));
+    let changed = false;
+    for (const item of remote) {
+        const local = byId.get(item.id);
+        if (!local || item.updatedAt > local.updatedAt) {
+            byId.set(item.id,item);
+            changed = true;
+        }
+    }
+    if (changed) db.studyTopics = [...byId.values()];
+    return changed;
+}
+
 function isRemoteTimerNewer(remoteTimer) {
     const remoteTime = new Date(remoteTimer?.updatedAt || 0).getTime();
     const localTime = new Date(db.activeTimer?.updatedAt || 0).getTime();
@@ -2482,6 +2567,8 @@ async function syncTimerWithCloud(options = {}) {
         const remote = await fetchCloudDatabaseSilent();
         if (!remote) return false;
         ensureDbCompatibility();
+        const topicsChanged = mergeStudyTopics(remote.studyTopics);
+        if (topicsChanged) renderFocusTimeline();
         const remoteTimer = remote.activeTimer || {};
         if (isRemoteTimerNewer(remoteTimer)) {
             revokeCloudImageObjectUrls();
@@ -2498,7 +2585,8 @@ async function syncTimerWithCloud(options = {}) {
             updateCloudUI('已同步云端计时');
             return true;
         }
-        return false;
+        if (topicsChanged) await persist({markDirty:false,skipAutoSave:true});
+        return topicsChanged;
     } catch(e) {
         console.warn('计时同步失败:', e);
         if (!silent) alert('计时同步失败：' + e.message);
@@ -2522,9 +2610,11 @@ async function persist(options = {}) {
         await localforage.setItem('yuedongData', db);
         updateCloudUI();
         if (markDirty && !skipAutoSave) scheduleCloudAutoSave();
+        return true;
     } catch(e) {
         console.error('IndexedDB 写入失败:', e);
         alert('数据库写入失败，请检查浏览器存储权限！');
+        return false;
     }
 }
 
@@ -4241,14 +4331,14 @@ function exportData() {
 }
 function importData(e) {
     const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
-    rd.onload = async ev => { try { if (confirm("确定要覆盖当前所有数据吗？此操作不可逆。")) { revokeCloudImageObjectUrls(); db = { ...db, ...JSON.parse(ev.target.result) }; ensureDbCompatibility(); await persist(); renderAll(); updateCloudUI(); alert("恢复成功！"); } } catch(err) { alert("格式错误，请检查文件是否为有效的 JSON 备份"); } };
+    rd.onload = async ev => { try { if (confirm("确定要覆盖当前所有数据吗？此操作不可逆。")) { revokeCloudImageObjectUrls(); db = { ...db, studyTopics: [], ...JSON.parse(ev.target.result) }; ensureDbCompatibility(); await persist(); renderAll(); updateCloudUI(); alert("恢复成功！"); } } catch(err) { alert("格式错误，请检查文件是否为有效的 JSON 备份"); } };
     rd.readAsText(f); e.target.value = '';
 }
 
 // ============================================================
 // 专注时间轴。只把合并的记录用于左侧列表，网格始终保留各段的实际位置。
 let _tl2Date = new Date();
-const tl2State = { day:'', view:'summary', selected:null };
+const tl2State = { day:'', view:'topic', selected:null };
 const tl2Palette = new Map(Object.entries({
     'PowerPoint':'#DE805F', 'WPS':'#5185BE', 'Word':'#487AC1', '小绿鲸':'#519BC6',
     'Zotero':'#CC6375', 'ChatGPT 网页':'#318E83', 'ChatGPT 客户端':'#247870',
@@ -4272,6 +4362,12 @@ function tl2Length(seconds) {
 function tl2Clock(minute) {
     const n = Math.floor(minute);
     return String(Math.floor(n/60)).padStart(2,'0') + ':' + String(n%60).padStart(2,'0');
+}
+function tl2Range(from,to,start) {
+    const a = tl2Clock((from-start)/60000), b = tl2Clock((to-start)/60000);
+    if (a !== b) return a+' – '+b;
+    const seconds = t => ':'+String(new Date(t).getSeconds()).padStart(2,'0');
+    return a+seconds(from)+' – '+b+seconds(to);
 }
 function tl2Shift(delta) {
     const date = new Date(_tl2Date);
@@ -4335,17 +4431,153 @@ function tl2Data(day) {
             cells[i].set(key,(cells[i].get(key) || 0) + part);
         }
     }
-    return {start, details, groups, total, cells};
+    const blocks = studyBlocks(raw,day,start,groups);
+    return {start, details, groups, total, cells, blocks};
+}
+// 每个名字绑定当天的一条记录，避免补录较早的时段后主题错位。
+function studyBlocks(raw, day, start, groups) {
+    const ordered = raw.slice().sort((a,b) => Date.parse(a.startAt)-Date.parse(b.startAt));
+    const anchors = new Map();
+    const records = new Map(ordered.map(r => [r.id,r]));
+    for (const saved of db.studyTopics) {
+        if (saved.day !== day) continue;
+        // 手动补录可能切掉自动记录的开头，此时沿用原时段里仍在的记录。
+        const anchor = records.get(saved.anchorId) || ordered.find(r =>
+            Date.parse(r.startAt) < saved.end && Date.parse(r.endAt) > saved.start);
+        if (anchor && (!anchors.has(anchor) || anchors.get(anchor).updatedAt < saved.updatedAt))
+            anchors.set(anchor, saved);
+    }
+    const blocks = new Map();
+    let block;
+    for (const rec of ordered) {
+        const a = Date.parse(rec.startAt), b = Date.parse(rec.endAt);
+        const saved = anchors.get(rec);
+        // 迟到的记录即使填满空档，也保留两个已起名的主题。
+        if (!block || a-block.end >= 10*60*1000 || (saved && block.saved)) {
+            const key = 'block:'+day+':'+rec.id;
+            block = {key,day,start:a,end:b,anchorId:rec.id,seconds:0,apps:new Map(),cells:new Map(),
+                name:'学习时段 '+(blocks.size+1), color:'#267b71'};
+            blocks.set(key,block);
+        }
+        if (saved) {
+            block.saved = saved;
+            block.name = saved.title;
+        }
+        block.end = Math.max(block.end,b);
+        block.seconds += rec.seconds;
+        const key = tl2Key(rec);
+        if (!block.apps.has(key)) {
+            const group = groups.get(key);
+            block.apps.set(key,{name:group.name, color:group.color, seconds:0});
+        }
+        block.apps.get(key).seconds += rec.seconds;
+        for (let i=Math.floor((a-start)/600000);i<Math.ceil((b-start)/600000);i++) {
+            if (!block.cells.has(i)) block.cells.set(i,new Set());
+            block.cells.get(i).add(key);
+        }
+    }
+    for (const item of blocks.values()) {
+        item.range = tl2Range(item.start,item.end,start);
+        item.apps = [...item.apps.values()].sort((a,b) => b.seconds-a.seconds);
+    }
+    return blocks;
+}
+
+function nameStudyBlock(block) {
+    const dialog = document.getElementById('topic-dialog');
+    const input = document.getElementById('topic-input');
+    const save = document.getElementById('topic-save');
+    const id = block.saved?.id ?? block.day+':'+block.anchorId;
+    document.getElementById('topic-range').textContent = block.day+'   '+block.range+' · '+tl2Length(block.seconds);
+    input.value = block.saved?.title || '';
+    input.oninput = () => { save.disabled = !input.value.trim(); };
+    save.disabled = !input.value.trim();
+    dialog.querySelector('form').onsubmit = async e => {
+        e.preventDefault();
+        const title = input.value.trim();
+        if (!title || save.disabled) return;
+        const current = db.studyTopics.find(t => t.id === id);
+        if (current && current.updatedAt !== block.saved?.updatedAt && current.title !== title) {
+            alert('这段学习的名字刚刚更新为“'+current.title+'”。请取消后重新打开。');
+            return;
+        }
+        save.disabled = true;
+        const topic = {id,day:block.day,anchorId:block.saved?.anchorId ?? block.anchorId,
+            start:block.start,end:block.end,title,updatedAt:new Date().toISOString()};
+        db.studyTopics = db.studyTopics.filter(t => t.id !== id).concat(topic);
+        if (!await persist()) {
+            db.studyTopics = db.studyTopics.filter(t => t !== topic);
+            if (current) db.studyTopics.push(current);
+            save.disabled = false;
+            return;
+        }
+        dialog.close();
+        renderFocusTimeline();
+    };
+    dialog.showModal();
+    input.select();
+}
+
+function tl2Topic(block, list, data) {
+    const box = document.createElement('div');
+    box.className = 'tl2-topic';
+    const open = tl2State.selected === block.key;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tl2-topic-toggle';
+    btn.setAttribute('aria-expanded',String(open));
+    const apps = block.apps;
+    const tools = apps.slice(0,3).map(app => app.name.split(' · ')[0]).join('、') +
+        (apps.length>3 ? ' 等'+apps.length+'项' : '');
+    btn.innerHTML = '<span class="tl2-topic-time">'+block.range+'</span>'+
+        '<span class="tl2-task-dur">'+tl2Length(block.seconds)+'</span>'+
+        '<span class="tl2-task-name">'+escapeHtml(block.name)+'</span>'+
+        '<span class="tl2-tools">'+escapeHtml(tools)+'</span>'+
+        '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>'+
+        '<span class="tl2-ribbon">'+apps.map(app => '<i style="flex:'+app.seconds+';background:'+app.color+'"></i>').join('')+'</span>';
+    btn.onclick = () => tl2Toggle(list,data,box,block.key);
+    const rename = document.createElement('button');
+    rename.type = 'button';
+    rename.className = 'tl2-rename';
+    rename.textContent = block.saved ? '改名' : '起名';
+    rename.setAttribute('aria-label',rename.textContent+' · '+block.range);
+    rename.onclick = () => nameStudyBlock(block);
+    box.append(btn,rename);
+    if (open) {
+        const rows = document.createElement('div');
+        rows.className = 'tl2-topic-apps';
+        for (const app of apps) {
+            const row = document.createElement('div');
+            row.style.setProperty('--tone',app.color);
+            row.innerHTML = '<span class="tl2-task-dot"></span><span>'+escapeHtml(app.name)+'</span>'+
+                '<strong>'+tl2Length(app.seconds)+'</strong>';
+            rows.append(row);
+        }
+        box.append(rows);
+    }
+    return box;
+}
+function tl2Toggle(list,data,box,key) {
+    const offset = box.getBoundingClientRect().top;
+    const index = Array.from(list.children).indexOf(box);
+    const open = tl2State.selected === key;
+    tl2State.selected = open ? null : key;
+    tl2RenderList(list,data);
+    tl2RenderGrid(document.getElementById('tl2-grid'),data);
+    const current = list.children[index].firstElementChild;
+    list.scrollTop += current.getBoundingClientRect().top-offset;
+    if (!open && current.offsetHeight+current.getBoundingClientRect().top+54>list.getBoundingClientRect().bottom)
+        list.scrollTop += current.getBoundingClientRect().top-list.getBoundingClientRect().top;
+    current.focus({preventScroll:true});
+}
+function tl2Selected(data) {
+    return (tl2State.view === 'topic' ? data.blocks : data.groups).get(tl2State.selected);
 }
 function tl2Detail(rec, data, compact) {
     const el = document.createElement('div');
     el.className = 'tl2-task-row';
     el.style.setProperty('--tone',data.groups.get(tl2Key(rec)).color);
-    const a = (Date.parse(rec.startAt)-data.start)/60000;
-    const b = (Date.parse(rec.endAt)-data.start)/60000;
-    const withSeconds = tl2Clock(a) === tl2Clock(b);
-    const showTime = (minute,iso) => tl2Clock(minute) + (withSeconds ? ':'+String(new Date(iso).getSeconds()).padStart(2,'0') : '');
-    const times = showTime(a,rec.startAt)+' – '+showTime(b,rec.endAt);
+    const times = tl2Range(Date.parse(rec.startAt),Date.parse(rec.endAt),data.start);
     const merged = rec.segmentCount>1 ? ' · 合并 '+rec.segmentCount+' 段' : '';
     const title = compact ? '' : '<div class="tl2-task-name">'+escapeHtml(tl2Name(rec))+'</div>';
     const label = compact ? '' : escapeHtml(getFocusCategoryName(rec.categoryId)) + (rec.autoLabel ? ' · 自动' : '') + ' · ';
@@ -4365,14 +4597,19 @@ function tl2Detail(rec, data, compact) {
 function tl2RenderList(list, data) {
     const scroll = list.scrollTop;
     const detail = tl2State.view === 'detail';
-    document.getElementById('tl2-summary-btn').setAttribute('aria-pressed',String(!detail));
-    document.getElementById('tl2-detail-btn').setAttribute('aria-pressed',String(detail));
+    const topic = tl2State.view === 'topic';
+    document.getElementById('tl2-topic-note').hidden = !topic;
+    for (const view of ['topic','summary','detail']) {
+        document.getElementById('tl2-'+view+'-btn').setAttribute('aria-pressed',String(tl2State.view === view));
+    }
     const fragment = document.createDocumentFragment();
     if (!data.details.length) {
         list.innerHTML = '<div class="tl2-empty">当天暂无专注记录</div>';
         return;
     }
-    if (detail) {
+    if (topic) {
+        for (const block of data.blocks.values()) fragment.append(tl2Topic(block,list,data));
+    } else if (detail) {
         for (const rec of data.details) fragment.append(tl2Detail(rec,data,false));
     } else {
         const sorted = [...data.groups.values()].sort((a,b) => b.seconds-a.seconds);
@@ -4398,18 +4635,7 @@ function tl2RenderList(list, data) {
                 for (const rec of g.items) children.append(tl2Detail(rec,data,true));
                 box.append(children);
             }
-            btn.onclick = () => {
-                const offset = btn.getBoundingClientRect().top;
-                const index = Array.from(list.children).indexOf(box);
-                tl2State.selected = open ? null : g.key;
-                tl2RenderList(list,data);
-                tl2RenderGrid(document.getElementById('tl2-grid'),data);
-                const current = list.children[index].firstElementChild;
-                list.scrollTop += current.getBoundingClientRect().top-offset;
-                if (!open && current.offsetHeight+current.getBoundingClientRect().top+54>list.getBoundingClientRect().bottom)
-                    list.scrollTop += current.getBoundingClientRect().top-list.getBoundingClientRect().top;
-                current.focus({preventScroll:true});
-            };
+            btn.onclick = () => tl2Toggle(list,data,box,g.key);
             fragment.append(box);
         }
     }
@@ -4419,7 +4645,7 @@ function tl2RenderList(list, data) {
 function tl2RenderGrid(grid,data) {
     const tip = document.getElementById('tl2-tip');
     tip.hidden = true;
-    const selected = data.groups.get(tl2State.selected);
+    const selected = tl2Selected(data);
     grid.classList.toggle('filtered',!!selected);
     grid.style.setProperty('--selected',selected ? selected.color : 'transparent');
     const heading = selected ? selected.name+' · '+tl2Length(selected.seconds) : '全天分布';
@@ -4443,7 +4669,7 @@ function tl2RenderGrid(grid,data) {
                 fill.className = 'tl2-cell-fill';
                 fill.style.setProperty('--tone',group.color);
                 fill.style.flex = seconds+' 1 0';
-                if (key===tl2State.selected) {
+                if (selected?.cells ? selected.cells.get(i)?.has(key) : key===tl2State.selected) {
                     cell.classList.add('is-match');
                     fill.classList.add('selected');
                 }
@@ -4489,7 +4715,7 @@ function renderFocusTimeline() {
         tl2State.selected = null;
         list.scrollTop = 0;
     }
-    if (!data.groups.has(tl2State.selected)) tl2State.selected = null;
+    if (!tl2Selected(data)) tl2State.selected = null;
     const picker = document.getElementById('tl2-date-input');
     picker.value = day;
     picker.max = getDateKey();
