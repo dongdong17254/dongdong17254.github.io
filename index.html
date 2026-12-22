@@ -1082,282 +1082,132 @@ body {
 
 
 <style id="tl2-style">
-/* ── 时间轴整体：左宽右紧凑，更像参考图 ── */
-.tl2-nav {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-    gap: 10px;
+/* 专注时间轴。列表与网格独立布局，记录数量不改变桌面高度。 */
+.tl2-section {
+    --tl-ink: #244746;
+    --tl-soft: #617b7a;
+    --tl-line: #e0ebe8;
+    --tl-accent: #267b71;
+    margin: 24px 0 26px;
+    color: var(--tl-ink);
+    font-variant-numeric: tabular-nums;
 }
-.tl2-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    align-items: flex-start;
+.tl2-section button { cursor: pointer; color: inherit; font-family: inherit; }
+.tl2-section button:focus-visible,.tl2-date-input:focus-visible,.tl2-list:focus-visible {
+    outline: 2px solid var(--tl-accent); outline-offset: -2px;
 }
-.tl2-date {
-    font-size: 13px;
-    color: var(--text-muted);
+.tl2-nav,.tl2-nav-btns,.tl2-info,.tl2-headline,.tl2-grid-title {
+    display:flex; align-items:center; gap:10px;
 }
-.tl2-total {
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--title-color);
-    font-family: "JetBrains Mono", monospace;
-    letter-spacing: -0.4px;
+.tl2-nav { flex-wrap:wrap; justify-content:space-between; margin-bottom:16px; }
+.tl2-info { flex-wrap:wrap; gap:5px 14px; }
+.tl2-headline { font-size:16px; font-weight:700; gap:7px; }
+.tl2-headline svg { color:var(--tl-accent); }
+.tl2-total { color:var(--tl-accent); font-weight:750; font-size:16px; }
+.tl2-date { font-size:12px; color:var(--tl-soft); }
+.tl2-nav-btns { gap:5px; }
+.tl2-btn,.tl2-date-input {
+    font-size:12px; border-radius:9px; border:1px solid var(--tl-line);
+    color:var(--tl-ink); background:#fff; padding:0 10px; height:32px;
 }
-.tl2-nav-btns {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-.tl2-btn,
-.tl2-date-input {
-    background: #fff;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 6px 11px;
-    font-size: 12px;
-    color: var(--title-color);
-    transition: .15s;
-}
-.tl2-btn {
-    cursor: pointer;
-}
-.tl2-btn:hover,
-.tl2-date-input:hover {
-    background: var(--sidebar-active);
-    border-color: var(--primary-color);
-}
-.tl2-btn.active {
-    background: var(--primary-color);
-    color: #fff;
-    border-color: var(--primary-color);
-}
-.tl2-btn:disabled {
-    opacity: .42;
-    cursor: not-allowed;
-}
-.tl2-date-input {
-    min-width: 132px;
-    font-family: inherit;
-    outline: none;
-}
-.tl2-date-input:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(108,141,135,0.12);
-}
-
+.tl2-date-input { min-width:0; width:132px; font-family:inherit; }
+.tl2-btn:hover:not(:disabled),.tl2-date-input:hover { background:#f0f7f5; }
+.tl2-section .tl2-btn.active { color:#fff; background:#347e74; border-color:#347e74; }
+.tl2-section .tl2-btn.active:hover { background:#266b62; }
+.tl2-section .tl2-btn:disabled { opacity:.42; cursor:default; }
 .tl2-wrap {
-    display: grid;
-    grid-template-columns: minmax(240px, 300px) minmax(300px, 420px);
-    gap: 20px;
-    align-items: start;
-    max-width: 820px;
-    margin: 0 auto;
+    display:grid; grid-template-columns:minmax(0, 43fr) minmax(0, 57fr);
+    gap:20px; grid-template-rows:440px;
 }
-
-/* 左侧事项 */
+.tl2-panel,.tl2-grid-outer {
+    min-width:0; min-height:0; border:1px solid var(--tl-line); border-radius:17px; background:#fff;
+    display:flex; flex-direction:column;
+}
+.tl2-panel { padding:12px 8px 8px; }
+.tl2-switch { display:flex; padding:4px; margin:0 5px 6px; border-radius:11px; background:#edf4f2; }
+.tl2-switch button {
+    background:transparent; font-size:13px; font-weight:600; color:var(--tl-soft);
+    flex:1; border:none; height:31px; border-radius:8px; display:flex; justify-content:center;
+    gap:6px; align-items:center;
+}
+.tl2-switch button[aria-pressed=true] { background:white; color:#1e7268; box-shadow:0 1px 5px #224d4420; }
 .tl2-list {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:#bfD5d0 transparent; padding:0 4px;
 }
+.tl2-group + .tl2-group,.tl2-task-row + .tl2-task-row { border-top:1px solid #edf2f1; }
+.tl2-group-btn {
+    display:grid; width:100%; border:0; text-align:left; background:transparent; align-items:center;
+    grid-template-columns:10px minmax(0,1fr) minmax(62px,auto) 13px; border-radius:10px;
+    column-gap:10px; row-gap:5px; padding:11px 10px; line-height:1.4;
+}
+.tl2-group-btn:hover,.tl2-group-btn[aria-expanded=true] {
+    background:color-mix(in srgb,var(--tone) 8%, white);
+}
+.tl2-task-dot { display:block; width:9px; height:9px; background:var(--tone); border-radius:50%; }
+.tl2-task-name { font-size:13px; font-weight:650; line-height:1.45; overflow-wrap:anywhere; }
+.tl2-task-dur { text-align:right; font-size:13px; font-weight:650; white-space:nowrap; }
+.tl2-group-btn svg { color:#788f8b; transition:transform .16s; }
+.tl2-group-btn[aria-expanded=true] svg { transform:rotate(90deg); color:var(--tone); }
+.tl2-track { grid-column:2 / 3; display:block; border-radius:6px; background:#edf2f1; height:6px; overflow:hidden; }
+.tl2-track i { display:block; background:var(--tone); border-radius:inherit; height:100%; }
+.tl2-percent { color:var(--tl-soft); font-size:11px; text-align:right; }
+.tl2-children { border-left:2px solid var(--tone); margin:4px 8px 8px 14px; padding-left:7px; }
 .tl2-task-row {
-    display: grid;
-    grid-template-columns: 12px 1fr auto;
-    gap: 10px;
-    align-items: center;
-    padding: 8px 10px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.78);
-    border: 1px solid rgba(108,141,135,0.10);
+    display:grid; align-items:center; grid-template-columns:10px minmax(0,1fr) auto;
+    padding:9px; gap:8px; text-align:left;
 }
-.tl2-task-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    display: inline-block;
-}
-.tl2-task-main {
-    min-width: 0;
-}
-.tl2-task-name {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--title-color);
-    line-height: 1.35;
-    word-break: break-word;
-}
-.tl2-task-meta {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 2px;
-}
-.tl2-task-dur {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-family: "JetBrains Mono", monospace;
-    flex-shrink: 0;
-}
-.tl2-task-side {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-}
-.tl2-task-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-/* 右侧时间轴 */
-.tl2-grid-outer {
-    min-width: 0;
-    width: 100%;
-}
-.tl2-grid-head {
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 8px;
-    margin-bottom: 6px;
-    align-items: center;
-}
-.tl2-grid-head-spacer {
-    font-size: 11px;
-    color: transparent;
-}
-.tl2-grid-head-minutes {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0,1fr));
-    gap: 3px;
-}
-.tl2-grid-head-minutes span {
-    font-size: 10px;
-    color: var(--text-muted);
-    text-align: center;
-    font-family: "JetBrains Mono", monospace;
-}
-.tl2-hour-row {
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 4px;
-}
-.tl2-hour-label,
-.tl2-hour-end-label {
-    font-size: 10px;
-    color: var(--text-muted);
-    text-align: right;
-    padding-right: 2px;
-    font-family: "JetBrains Mono", monospace;
-    line-height: 1;
-}
-.tl2-cells {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0,1fr));
-    gap: 3px;
-}
-.tl2-cell {
-    position: relative;
-    height: 13px;
-    border-radius: 4px;
-    background: #edf2f1;
-    overflow: hidden;
-    transition: filter .12s ease, transform .12s ease;
-}
-.tl2-cell.filled {
-    cursor: pointer;
-}
-.tl2-cell.filled:hover {
-    filter: brightness(1.08);
-    transform: translateY(-0.5px);
-}
-.tl2-cell-fill {
-    position: absolute;
-    left: 0;
-    right: 0;
-    border-radius: 0;
-}
-.tl2-now-marker {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: #e05555;
-    z-index: 5;
-    pointer-events: none;
-    box-shadow: 0 0 0 1px rgba(224,85,85,0.08);
-}
-.tl2-hour-end {
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 8px;
-    align-items: center;
-    margin-top: 2px;
-}
-.tl2-hour-end-line {
-    height: 1px;
-    background: linear-gradient(90deg, rgba(108,141,135,0.12), rgba(108,141,135,0.03));
-    border-radius: 999px;
-}
-
-/* 空状态 */
-.tl2-empty {
-    text-align: center;
-    padding: 24px 0;
-    color: var(--text-muted);
-    font-size: 13px;
-}
-
-/* tooltip */
+.tl2-task-meta { font-size:11.5px; color:var(--tl-soft); overflow-wrap:anywhere; }
+.tl2-task-side { text-align:right; }
+.tl2-task-actions { display:flex; justify-content:flex-end; gap:5px; }
+.tl2-task-actions button { border:0; background:transparent; padding:2px 5px; font-size:12px; }
+.tl2-task-actions .edit { color:#30796f; }
+.tl2-task-actions .delete { color:#ad5555; }
+.tl2-children .tl2-task-row { grid-template-columns:minmax(0,1fr) auto; padding:6px; }
+.tl2-children .tl2-task-meta,.tl2-children .tl2-task-dur { font-size:12px; }
+.tl2-empty { text-align:center; padding:38px 6px; color:var(--tl-soft); font-size:13px; }
+.tl2-grid-outer { padding:14px 19px 12px; background:#fbfdfc; }
+.tl2-grid-title { justify-content:space-between; margin-bottom:10px; }
+.tl2-grid-title strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.tl2-grid-title span { white-space:nowrap; font-size:11px; color:var(--tl-soft); }
+.tl2-grid-head,.tl2-hour-row { display:grid; grid-template-columns:20px minmax(0,1fr); align-items:center; gap:9px; }
+.tl2-hour-row { min-height:0; flex:1; }
+.tl2-grid-head { margin-bottom:4px; }
+.tl2-cells,.tl2-grid-head-minutes { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
+.tl2-grid-head-minutes span,.tl2-hour-label { font-size:10.5px; color:#647e7c; text-align:center; line-height:1; }
+.tl2-hour-label { text-align:right; }
+.tl2-hour-row.current .tl2-hour-label { color:#ba5742; font-weight:750; }
+.tl2-cells { height:100%; min-height:0; padding:1.7px 0; }
+.tl2-cell { position:relative; min-height:0; overflow:hidden; display:flex; background:#e9f0ee; border-radius:4px; }
+.tl2-cell-fill { background:var(--tone); min-width:0; opacity:var(--strength,1); }
+.tl2-cell-fill.selected { opacity:1; }
+.tl2-cell.filled { cursor:help; }
+.tl2-cell.filled:hover,.tl2-cell.filled:focus-visible { outline:2px solid #315e59; outline-offset:1px; }
+.tl2-grid-outer.filtered .tl2-cell-fill:not(.selected) { opacity:.12; }
+.tl2-cell.is-match { box-shadow:0 0 0 1px var(--selected); }
+.tl2-now-marker { position:absolute; width:2px; top:0; bottom:0; background:#e26750; pointer-events:none; }
 #tl2-tip {
-    position: fixed;
-    background: rgba(24,34,32,.93);
-    color: #fff;
-    font-size: 12px;
-    line-height: 1.65;
-    padding: 8px 11px;
-    border-radius: 10px;
-    pointer-events: none;
-    z-index: 9999;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 4px 18px rgba(0,0,0,.28);
-    display: none;
-    max-width: 220px;
+    position:fixed; pointer-events:none; background:#203d3b; color:white; padding:9px 13px;
+    font-size:12px; white-space:pre-line; border-radius:10px; line-height:1.7; z-index:9999;
+    box-shadow:0 6px 22px #26443f26; max-width:min(270px,88vw); overflow-wrap:anywhere;
+}
+@media(max-width: 780px) {
+    .tl2-wrap { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 412px; gap:12px; }
+    .tl2-panel { max-height:330px; }
+    .tl2-grid-outer { padding:13px; }
+    .tl2-nav-btns { width:100%; }
+    .tl2-date-input { flex:1; width:0; padding:0 5px; }
+    .tl2-btn { padding:0 8px; }
+    .tl2-nav { margin-bottom:10px; }
+    .tl2-date { flex-basis:100%; }
+    .tl2-info { justify-content:space-between; width:100%; }
+}
+@media(max-width:380px) {
+    .tl2-btn { padding:0 4px; font-size:11px; }
+    .tl2-date-input { font-size:11px; }
+    .tl2-group-btn { padding:9px 4px; column-gap:6px; }
 }
 
-@media (max-width: 900px) {
-    .tl2-wrap {
-        grid-template-columns: 1fr;
-        max-width: none;
-    }
-}
-@media (max-width: 520px) {
-    .tl2-task-row {
-        grid-template-columns: 10px 1fr;
-    }
-    .tl2-task-side {
-        grid-column: 2;
-        justify-self: start;
-        flex-wrap: wrap;
-    }
-    .tl2-grid-head,
-    .tl2-hour-row,
-    .tl2-hour-end {
-        grid-template-columns: 30px 1fr;
-        gap: 6px;
-    }
-    .tl2-cell {
-        height: 12px;
-    }
-}
 </style>
 
 
@@ -1718,26 +1568,32 @@ body {
                 </div>
                 <div class="stats-subtitle">📉 近7天学习时间趋势</div>
                 <div class="chart-container"><canvas id="trendChart"></canvas></div>
-                <div class="stats-subtitle">⏱️ 专注时间轴</div>
-                <!-- 时间轴导航 -->
-                <div class="tl2-nav">
-                    <div class="tl2-info">
-                        <span class="tl2-date" id="tl2-date"></span>
-                        <span class="tl2-total" id="tl2-total"></span>
+                <section class="tl2-section" aria-label="专注时间轴">
+                    <div class="tl2-nav">
+                        <div class="tl2-info">
+                            <div class="tl2-headline"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4M12 2v3M12 14l3-4M18 7l2-2"/></svg>专注时间轴</div>
+                            <span class="tl2-total" id="tl2-total"></span>
+                            <span class="tl2-date" id="tl2-date"></span>
+                        </div>
+                        <div class="tl2-nav-btns">
+                            <button type="button" class="tl2-btn" onclick="tl2Shift(-1)">‹ 前一天</button>
+                            <button type="button" class="tl2-btn" id="tl2-today" onclick="tl2Today()">今天</button>
+                            <input class="tl2-date-input" type="date" aria-label="选择日期" id="tl2-date-input" onchange="tl2PickDate(this.value)">
+                            <button type="button" class="tl2-btn" id="tl2-next" onclick="tl2Shift(1)">后一天 ›</button>
+                        </div>
                     </div>
-                    <div class="tl2-nav-btns">
-                        <button class="tl2-btn" onclick="tl2Shift(-1)">‹ 前一天</button>
-                        <button class="tl2-btn active" onclick="tl2Today()">今天</button>
-                        <input class="tl2-date-input" type="date" id="tl2-date-input" onchange="tl2PickDate(this.value)">
-                        <button class="tl2-btn" id="tl2-next" onclick="tl2Shift(1)">后一天 ›</button>
+                    <div class="tl2-wrap" id="tl2-wrap">
+                        <div class="tl2-panel" id="tl2-panel">
+                            <div class="tl2-switch" role="group" aria-label="列表视图">
+                                <button type="button" id="tl2-summary-btn" aria-pressed="true" aria-controls="tl2-list" onclick="tl2View('summary')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6"/></svg>分类汇总</button>
+                                <button type="button" id="tl2-detail-btn" aria-pressed="false" aria-controls="tl2-list" onclick="tl2View('detail')"><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 3h1M6 3h8M2 8h1M6 8h8M2 13h1M6 13h8"/></svg>时间明细</button>
+                            </div>
+                            <div class="tl2-list" id="tl2-list" tabindex="0" aria-label="当天专注记录"></div>
+                        </div>
+                        <div class="tl2-grid-outer" id="tl2-grid"></div>
                     </div>
-                </div>
-                <!-- 主体：左列表 + 右网格 -->
-                <div class="tl2-wrap" id="tl2-wrap">
-                    <div class="tl2-list" id="tl2-list"></div>
-                    <div class="tl2-grid-outer" id="tl2-grid"></div>
-                </div>
-                <div id="tl2-tip"></div>
+                    <div id="tl2-tip" role="tooltip" hidden></div>
+                </section>
 
                 <div class="stats-subtitle">🧭 理政时间分布</div>
                 <div class="distribution-grid">
@@ -4403,249 +4259,262 @@ function importData(e) {
 }
 
 // ============================================================
-// ⏱️ 专注时间轴 v2  (aTimeLogger 网格风格)
-// ============================================================
-var _tl2Date = (function(){ var d=new Date(); d.setHours(0,0,0,0); return d; })();
-
-function _tl2Pad(n){ return String(n).padStart(2,'0'); }
-function _tl2DayKey(d){ return d.getFullYear()+'-'+_tl2Pad(d.getMonth()+1)+'-'+_tl2Pad(d.getDate()); }
-function _tl2Fmt(sec){
-    var h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=Math.round(sec%60);
-    if(h>0) return h+'H '+_tl2Pad(m)+'M';
-    return _tl2Pad(m)+'M '+_tl2Pad(s)+'S';
+// 专注时间轴。只把合并的记录用于左侧列表，网格始终保留各段的实际位置。
+let _tl2Date = new Date();
+const tl2State = { day:'', view:'summary', selected:null };
+const tl2Palette = new Map(Object.entries({
+    'PowerPoint':'#DE805F', 'WPS':'#5185BE', 'Word':'#487AC1', '小绿鲸':'#519BC6',
+    'Zotero':'#CC6375', 'ChatGPT 网页':'#318E83', 'ChatGPT 客户端':'#247870',
+    'Gemini':'#638FDC', 'Claude':'#D58552', 'Codex':'#8771C7', 'MATLAB':'#D5983E',
+    'VS Code':'#448FBB', 'PyCharm':'#639965', 'RStudio':'#6281B3', 'GitHub':'#C5973E',
+    'PubMed':'#5087BA', 'Google Scholar':'#719AE0', 'Nature':'#B36485',
+    'Springer':'#759552', 'ScienceDirect':'#DD9354', 'DeepL':'#587DB0', 'Google 翻译':'#498BA7'
+}));
+function tl2Name(rec) {
+    return rec.subCategory || rec.topic || getFocusCategoryName(rec.categoryId);
 }
-function _tl2FmtShort(sec){
-    var h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60);
-    if(h>0) return h+'h'+_tl2Pad(m)+'m';
-    return m+'m'+_tl2Pad(Math.round(sec%60))+'s';
+function tl2Key(rec) {
+    return rec.isAuto ? 'auto:' + (rec.autoLabel || rec.subCategory)
+        : JSON.stringify([rec.categoryId,tl2Name(rec)]);
 }
-
-// 颜色加深/变浅用于子分类区分
-function _tl2Darken(hex, pct){
-    hex = hex.replace('#','');
-    if(hex.length===3) hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
-    var r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
-    r=Math.max(0,Math.round(r*(1-pct)));
-    g=Math.max(0,Math.round(g*(1-pct)));
-    b=Math.max(0,Math.round(b*(1-pct)));
-    return '#'+[r,g,b].map(function(v){return _tl2Pad(v.toString(16));}).join('');
+function tl2Length(seconds) {
+    const n = Math.round(seconds);
+    const h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, s = n % 60;
+    return (h ? h+'小时' : '') + (m ? m+'分' : '') + (s ? s+'秒' : '') || (seconds ? '不足1秒' : '0分');
 }
-function _tl2Lighten(hex, pct){
-    hex = hex.replace('#','');
-    if(hex.length===3) hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
-    var r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
-    r=Math.min(255,Math.round(r+(255-r)*pct));
-    g=Math.min(255,Math.round(g+(255-g)*pct));
-    b=Math.min(255,Math.round(b+(255-b)*pct));
-    return '#'+[r,g,b].map(function(v){return _tl2Pad(v.toString(16));}).join('');
+function tl2Clock(minute) {
+    const n = Math.floor(minute);
+    return String(Math.floor(n/60)).padStart(2,'0') + ':' + String(n%60).padStart(2,'0');
 }
-
-function tl2Shift(delta){
-    _tl2Date = new Date(_tl2Date);
-    _tl2Date.setDate(_tl2Date.getDate()+delta);
+function tl2Shift(delta) {
+    const date = new Date(_tl2Date);
+    date.setDate(date.getDate()+delta);
+    tl2PickDate(getDateKey(date));
+}
+function tl2Today() { tl2PickDate(getDateKey()); }
+function tl2PickDate(value) {
+    if (!value || value > getDateKey()) return;
+    const d = new Date(value+'T00:00:00');
+    if (!Number.isFinite(+d)) return;
+    _tl2Date = d;
     renderFocusTimeline();
 }
-function tl2Today(){
-    _tl2Date = new Date(); _tl2Date.setHours(0,0,0,0);
+function tl2View(view) {
+    if (tl2State.view === view) return;
+    tl2State.view = view;
+    tl2State.selected = null;
+    document.getElementById('tl2-list').scrollTop = 0;
     renderFocusTimeline();
 }
-function tl2PickDate(value){
-    if(!value) return;
-    var parts = String(value).split('-');
-    if(parts.length!==3) return;
-    _tl2Date = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
-    _tl2Date.setHours(0,0,0,0);
-    renderFocusTimeline();
-}
-
-
-function renderFocusTimeline(){
-    var listEl = document.getElementById('tl2-list');
-    var gridEl = document.getElementById('tl2-grid');
-    var dateEl = document.getElementById('tl2-date');
-    var totEl  = document.getElementById('tl2-total');
-    var nextBtn= document.getElementById('tl2-next');
-    var tip    = document.getElementById('tl2-tip');
-    var dateInput = document.getElementById('tl2-date-input');
-    if(!listEl||!gridEl) return;
-
-    var today = new Date(); today.setHours(0,0,0,0);
-    var isToday = _tl2DayKey(_tl2Date) === _tl2DayKey(today);
-    var wd = '日一二三四五六'[_tl2Date.getDay()];
-    dateEl.textContent = _tl2Date.getFullYear()+'/'+
-        _tl2Pad(_tl2Date.getMonth()+1)+'/'+_tl2Pad(_tl2Date.getDate())+
-        ' 周'+wd+(isToday?' · 今天':'');
-    if(nextBtn) nextBtn.disabled = _tl2Date.getTime() >= today.getTime();
-    if(dateInput) {
-        dateInput.value = _tl2DayKey(_tl2Date);
-        dateInput.max = _tl2DayKey(today);
+function tl2Data(day) {
+    const start = new Date(day+'T00:00:00');
+    const end = new Date(start);
+    end.setDate(end.getDate()+1);
+    const raw = [];
+    for (const rec of getDisplayFocusRecords()) {
+        const range = getFocusRange(rec);
+        if (!range.start || !range.end || range.start >= end || range.end <= start) continue;
+        const a = Math.max(+range.start,+start), b = Math.min(+range.end,+end);
+        if (b <= a) continue;
+        // 手动计时可能经历暂停，优先使用记录内保存的有效秒数。
+        const seconds = Math.min(rec.seconds ?? (b-a)/1000,(b-a)/1000);
+        if (seconds <= 0) continue;
+        const date = new Date(a).toISOString();
+        raw.push({...rec,date,startAt:date,endAt:new Date(b).toISOString(),seconds});
     }
-
-    var dayStart = new Date(_tl2Date); dayStart.setHours(0,0,0,0);
-    var dayEnd   = new Date(_tl2Date); dayEnd.setHours(24,0,0,0);
-
-    var segments = [];
-    getDisplayFocusRecords().forEach(function(r){
-        var endTs   = r.endAt ? new Date(r.endAt) : (r.date ? new Date(r.date) : null);
-        var startTs = r.startAt ? new Date(r.startAt) : null;
-        if(!startTs && endTs && r.seconds) startTs = new Date(endTs.getTime()-r.seconds*1000);
-        if(!endTs||!startTs) return;
-        var s = Math.max(startTs.getTime(), dayStart.getTime());
-        var e = Math.min(endTs.getTime(), dayEnd.getTime());
-        if(e<=s) return;
-        r = classifyFocusEntry(r);
-        var startMin = (s-dayStart.getTime())/60000;
-        var endMin   = (e-dayStart.getTime())/60000;
-        segments.push({
-            startMin: startMin, endMin: endMin,
-            categoryId: r.categoryId,
-            subCategory: (r.subCategory||r.topic||'').trim(),
-            seconds: (endMin-startMin)*60,
-            rec: r
-        });
-    });
-
-    var totalSec = segments.reduce(function(s,x){ return s+x.seconds; },0);
-    totEl.textContent = totalSec>0 ? _tl2Fmt(totalSec) : '0M 00S';
-
-    // 左侧：按单条记录展示，旧日期也可以直接修改或删除
-    var taskList = segments.sort(function(a,b){ return a.startMin-b.startMin; }).map(function(seg){
-        var cid = seg.categoryId || '_default';
-        var catName = getFocusCategoryName(cid);
-        var taskName = seg.subCategory || catName || '未命名事项';
-        return {
-            isAuto: seg.rec.isAuto,
-            id: seg.rec && seg.rec.id,
-            categoryName: catName + (seg.rec.autoLabel ? ' · 自动' : ''),
-            taskName: taskName,
-            color: getFocusCategoryColor(cid),
-            totalSec: seg.seconds,
-            startText: _tl2Pad(Math.floor(seg.startMin / 60)) + ':' + _tl2Pad(Math.floor(seg.startMin % 60)),
-            endText: _tl2Pad(Math.floor(seg.endMin / 60)) + ':' + _tl2Pad(Math.floor(seg.endMin % 60))
-        };
-    });
-
-    listEl.innerHTML = '';
-    if(!taskList.length){
-        listEl.innerHTML = '<div class="tl2-empty">当天暂无理政记录</div>';
-    }else{
-        taskList.forEach(function(task){
-            var row = document.createElement('div');
-            row.className = 'tl2-task-row';
-            var recId = escapeJsString(task.id);
-            row.innerHTML =
-                '<span class="tl2-task-dot" style="background:'+task.color+'"></span>' +
-                '<div class="tl2-task-main">' +
-                    '<div class="tl2-task-name">'+escapeHtml(task.taskName)+'</div>' +
-                    '<div class="tl2-task-meta">'+escapeHtml(task.categoryName)+' · '+task.startText+' - '+task.endText+'</div>' +
-                '</div>' +
-                '<div class="tl2-task-side">' +
-                    '<span class="tl2-task-dur">'+_tl2FmtShort(task.totalSec)+'</span>' +
-                    (task.isAuto ? '' : '<span class="tl2-task-actions">' +
-                        '<span class="text-btn edit" onclick="editFocusRecord(\''+recId+'\')">'+ICON_EDIT+'</span>' +
-                        '<span class="text-btn delete" onclick="deleteFocusRecord(\''+recId+'\')">'+ICON_DELETE+'</span>' +
-                    '</span>') +
-                '</div>';
-            listEl.appendChild(row);
-        });
-    }
-
-    // 右侧：固定完整 24 小时 × 6 个 10 分钟
-    gridEl.innerHTML = '';
-
-    var head = document.createElement('div');
-    head.className = 'tl2-grid-head';
-    head.innerHTML =
-        '<div class="tl2-grid-head-spacer">.</div>' +
-        '<div class="tl2-grid-head-minutes">' +
-            '<span>00</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span>' +
-        '</div>';
-    gridEl.appendChild(head);
-
-    var cellData = [];
-    for(var i=0;i<144;i++) cellData.push([]);
-    segments.forEach(function(seg){
-        var startCell = Math.floor(seg.startMin/10);
-        var endCell   = Math.ceil(seg.endMin/10);
-        for(var c=startCell; c<endCell && c<144; c++){
-            cellData[c].push(seg);
+    const details = summarizeFocusEntries(raw);
+    const groups = new Map();
+    let total = 0;
+    for (const rec of details) {
+        const key = tl2Key(rec);
+        if (!groups.has(key)) {
+            const name = tl2Name(rec);
+            const tone = rec.isAuto && tl2Palette.get(name.split(' · ')[0]);
+            groups.set(key, {key, name, color:tone || getFocusCategoryColor(rec.categoryId), seconds:0, items:[]});
         }
-    });
-
-    var nowMin = isToday ? (new Date().getHours()*60+new Date().getMinutes()) : -1;
-
-    for(var h=0; h<24; h++){
-        var row = document.createElement('div');
-        row.className = 'tl2-hour-row';
-
-        var lbl = document.createElement('div');
-        lbl.className = 'tl2-hour-label';
-        lbl.textContent = _tl2Pad(h);
-        row.appendChild(lbl);
-
-        var cells = document.createElement('div');
-        cells.className = 'tl2-cells';
-
-        for(var m=0; m<6; m++){
-            var cellMin = h*60+m*10;
-            var cellIdx = h*6+m;
-            var segsInCell = cellData[cellIdx] || [];
-
-            var cell = document.createElement('div');
-            cell.className = 'tl2-cell' + (segsInCell.length ? ' filled' : '');
-
-            if(segsInCell.length){
-                var segH = 100/segsInCell.length;
-                segsInCell.forEach(function(seg, si){
-                    var fill = document.createElement('div');
-                    fill.className = 'tl2-cell-fill';
-                    fill.style.cssText = 'background:'+getFocusCategoryColor(seg.categoryId)+';top:'+(si*segH)+'%;height:'+segH+'%;';
-                    cell.appendChild(fill);
-                });
-
-                (function(segsSnap, cellMinSnap){
-                    cell.addEventListener('mouseenter', function(e){
-                        var lines = segsSnap.map(function(s){
-                            var cat = getFocusCategoryName(s.categoryId);
-                            var sub = s.subCategory || '';
-                            return sub ? (sub + ' · ' + cat) : cat;
-                        });
-                        tip.innerHTML =
-                            '<strong>'+_tl2Pad(Math.floor(cellMinSnap/60))+':'+_tl2Pad(cellMinSnap%60)+'</strong><br>' +
-                            [...new Set(lines)].map(escapeHtml).join('<br>');
-                        tip.style.display = 'block';
-                    });
-                    cell.addEventListener('mousemove', function(e){
-                        tip.style.left = (e.clientX + 14) + 'px';
-                        tip.style.top  = (e.clientY - 10) + 'px';
-                    });
-                    cell.addEventListener('mouseleave', function(){
-                        tip.style.display = 'none';
-                    });
-                })(segsInCell, cellMin);
-            }
-
-            if(isToday && nowMin>=cellMin && nowMin<cellMin+10){
-                var nowMark = document.createElement('div');
-                nowMark.className = 'tl2-now-marker';
-                nowMark.style.top = (((nowMin-cellMin)/10)*100) + '%';
-                cell.appendChild(nowMark);
-            }
-
-            cells.appendChild(cell);
-        }
-
-        row.appendChild(cells);
-        gridEl.appendChild(row);
+        const group = groups.get(key);
+        group.items.push(rec);
+        group.seconds += rec.seconds;
+        total += rec.seconds;
     }
-
-    var endRow = document.createElement('div');
-    endRow.className = 'tl2-hour-end';
-    endRow.innerHTML = '<div class="tl2-hour-end-label">24</div><div class="tl2-hour-end-line"></div>';
-    gridEl.appendChild(endRow);
+    // 逐格累计各软件在该十分钟内的交集，空档不加到任一软件。
+    const cells = Array.from({length:144}, () => new Map());
+    for (const rec of raw) {
+        const key = tl2Key(rec);
+        const a = (Date.parse(rec.startAt)-start)/1000;
+        const b = (Date.parse(rec.endAt)-start)/1000;
+        for (let i = Math.floor(a/600); i < Math.ceil(b/600) && i < cells.length; i++) {
+            const part = Math.min(b,(i+1)*600) - Math.max(a,i*600);
+            cells[i].set(key,(cells[i].get(key) || 0) + part);
+        }
+    }
+    return {start, details, groups, total, cells};
 }
-
-
+function tl2Detail(rec, data, compact) {
+    const el = document.createElement('div');
+    el.className = 'tl2-task-row';
+    el.style.setProperty('--tone',data.groups.get(tl2Key(rec)).color);
+    const a = (Date.parse(rec.startAt)-data.start)/60000;
+    const b = (Date.parse(rec.endAt)-data.start)/60000;
+    const withSeconds = tl2Clock(a) === tl2Clock(b);
+    const showTime = (minute,iso) => tl2Clock(minute) + (withSeconds ? ':'+String(new Date(iso).getSeconds()).padStart(2,'0') : '');
+    const times = showTime(a,rec.startAt)+' – '+showTime(b,rec.endAt);
+    const merged = rec.segmentCount>1 ? ' · 合并 '+rec.segmentCount+' 段' : '';
+    const title = compact ? '' : '<div class="tl2-task-name">'+escapeHtml(tl2Name(rec))+'</div>';
+    const label = compact ? '' : escapeHtml(getFocusCategoryName(rec.categoryId)) + (rec.autoLabel ? ' · 自动' : '') + ' · ';
+    el.innerHTML = (compact ? '' : '<span class="tl2-task-dot"></span>') +
+        '<div class="tl2-task-main">'+title+'<div class="tl2-task-meta">'+label+times+merged+'</div></div>'+
+        '<div class="tl2-task-side"><span class="tl2-task-dur">'+tl2Length(rec.seconds)+'</span></div>';
+    if (!rec.isAuto) {
+        const actions = document.createElement('div');
+        actions.className = 'tl2-task-actions';
+        actions.innerHTML = '<button type="button" class="edit">编辑</button><button type="button" class="delete">删除</button>';
+        actions.firstElementChild.onclick = () => editFocusRecord(rec.id);
+        actions.lastElementChild.onclick = () => deleteFocusRecord(rec.id);
+        el.lastElementChild.append(actions);
+    }
+    return el;
+}
+function tl2RenderList(list, data) {
+    const scroll = list.scrollTop;
+    const detail = tl2State.view === 'detail';
+    document.getElementById('tl2-summary-btn').setAttribute('aria-pressed',String(!detail));
+    document.getElementById('tl2-detail-btn').setAttribute('aria-pressed',String(detail));
+    const fragment = document.createDocumentFragment();
+    if (!data.details.length) {
+        list.innerHTML = '<div class="tl2-empty">当天暂无专注记录</div>';
+        return;
+    }
+    if (detail) {
+        for (const rec of data.details) fragment.append(tl2Detail(rec,data,false));
+    } else {
+        const sorted = [...data.groups.values()].sort((a,b) => b.seconds-a.seconds);
+        for (const g of sorted) {
+            const box = document.createElement('div');
+            box.className = 'tl2-group';
+            box.style.setProperty('--tone', g.color);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tl2-group-btn';
+            const open = tl2State.selected === g.key;
+            btn.setAttribute('aria-expanded',String(open));
+            const percent = g.seconds * 100 / data.total;
+            const share = percent < 0.1 ? '&lt;0.1' : Number(percent.toFixed(1));
+            btn.innerHTML = '<span class="tl2-task-dot"></span><span class="tl2-task-name">'+escapeHtml(g.name)+'</span>'+
+                '<span class="tl2-task-dur">'+tl2Length(g.seconds)+'</span>'+
+                '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>'+
+                '<span class="tl2-track"><i style="width:'+percent+'%"></i></span><span class="tl2-percent">'+share+'%</span>';
+            box.append(btn);
+            if (open) {
+                const children = document.createElement('div');
+                children.className = 'tl2-children';
+                for (const rec of g.items) children.append(tl2Detail(rec,data,true));
+                box.append(children);
+            }
+            btn.onclick = () => {
+                const offset = btn.getBoundingClientRect().top;
+                const index = Array.from(list.children).indexOf(box);
+                tl2State.selected = open ? null : g.key;
+                tl2RenderList(list,data);
+                tl2RenderGrid(document.getElementById('tl2-grid'),data);
+                const current = list.children[index].firstElementChild;
+                list.scrollTop += current.getBoundingClientRect().top-offset;
+                if (!open && current.offsetHeight+current.getBoundingClientRect().top+54>list.getBoundingClientRect().bottom)
+                    list.scrollTop += current.getBoundingClientRect().top-list.getBoundingClientRect().top;
+                current.focus({preventScroll:true});
+            };
+            fragment.append(box);
+        }
+    }
+    list.replaceChildren(fragment);
+    list.scrollTop = scroll;
+}
+function tl2RenderGrid(grid,data) {
+    const tip = document.getElementById('tl2-tip');
+    tip.hidden = true;
+    const selected = data.groups.get(tl2State.selected);
+    grid.classList.toggle('filtered',!!selected);
+    grid.style.setProperty('--selected',selected ? selected.color : 'transparent');
+    const heading = selected ? selected.name+' · '+tl2Length(selected.seconds) : '全天分布';
+    const ticks = Array.from({length:6},(_,i)=>'<span>'+String(i*10).padStart(2,'0')+'</span>').join('');
+    grid.innerHTML = '<div class="tl2-grid-title"><strong>'+escapeHtml(heading)+'</strong><span>每格 10 分钟</span></div>'+
+        '<div class="tl2-grid-head"><span></span><div class="tl2-grid-head-minutes">'+ticks+'</div></div>';
+    const now = new Date();
+    const minute = getDateKey(now)===tl2State.day ? now.getHours()*60+now.getMinutes() : -1;
+    for(let hour=0;hour<24;hour++) {
+        const row = document.createElement('div');
+        row.className = 'tl2-hour-row' + (Math.floor(minute/60)===hour ? ' current' : '');
+        row.innerHTML = '<span class="tl2-hour-label">'+String(hour).padStart(2,'0')+'</span><div class="tl2-cells"></div>';
+        for(let col=0;col<6;col++) {
+            const i = hour*6+col, bucket = data.cells[i];
+            const cell = document.createElement('div');
+            cell.className = 'tl2-cell';
+            const lines = [tl2Clock(i*10)+' – '+tl2Clock(i*10+10)];
+            for (const [key,seconds] of bucket) {
+                const group = data.groups.get(key);
+                const fill = document.createElement('span');
+                fill.className = 'tl2-cell-fill';
+                fill.style.setProperty('--tone',group.color);
+                fill.style.flex = seconds+' 1 0';
+                if (key===tl2State.selected) {
+                    cell.classList.add('is-match');
+                    fill.classList.add('selected');
+                }
+                cell.append(fill);
+                lines.push(group.name+' · '+tl2Length(seconds));
+            }
+            if (bucket.size) {
+                // 短暂使用的格子更浅，颜色比例只依据各软件的实际时段。
+                const active = [...bucket.values()].reduce((sum,seconds) => sum+seconds,0);
+                cell.style.setProperty('--strength', 0.36 + 0.64*Math.min(active/600,1));
+                cell.classList.add('filled');
+                cell.tabIndex = 0;
+                cell.setAttribute('aria-label',lines.join('，'));
+                const show = () => {
+                    tip.textContent = lines.join('\n');
+                    tip.hidden = false;
+                    const rect = cell.getBoundingClientRect();
+                    tip.style.left = Math.max(6,Math.min(rect.left,innerWidth-tip.offsetWidth-8))+'px';
+                    tip.style.top = (rect.top>tip.offsetHeight+12 ? rect.top-tip.offsetHeight-6 : rect.bottom+6)+'px';
+                };
+                cell.onmouseenter = cell.onfocus = show;
+                cell.onmouseleave = cell.onblur = () => {tip.hidden=true;};
+                cell.onkeydown = event => {if (event.key==='Escape') tip.hidden=true;};
+            }
+            if (Math.floor(minute/10)===i) {
+                const marker = document.createElement('span');
+                marker.className = 'tl2-now-marker';
+                marker.style.left = (minute%10)*10+'%';
+                cell.append(marker);
+            }
+            row.lastElementChild.append(cell);
+        }
+        grid.append(row);
+    }
+}
+function renderFocusTimeline() {
+    const list = document.getElementById('tl2-list');
+    const day = getDateKey(_tl2Date);
+    const today = day === getDateKey();
+    const data = tl2Data(day);
+    if (tl2State.day !== day) {
+        tl2State.day = day;
+        tl2State.selected = null;
+        list.scrollTop = 0;
+    }
+    if (!data.groups.has(tl2State.selected)) tl2State.selected = null;
+    const picker = document.getElementById('tl2-date-input');
+    picker.value = day;
+    picker.max = getDateKey();
+    document.getElementById('tl2-next').disabled = today;
+    document.getElementById('tl2-today').classList.toggle('active',today);
+    document.getElementById('tl2-date').textContent = day.replaceAll('-','/')+'  周'+'日一二三四五六'[_tl2Date.getDay()];
+    const total = document.getElementById('tl2-total');
+    total.dataset.seconds = data.total;
+    total.textContent = tl2Length(data.total);
+    tl2RenderList(list,data);
+    tl2RenderGrid(document.getElementById('tl2-grid'),data);
+}
 </script>
 
 
