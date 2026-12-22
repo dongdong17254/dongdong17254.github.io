@@ -19,6 +19,24 @@ const DiaryFocus = (() => {
         }
         return data.sessions;
     }
+    // 同日同一软件按相邻间隔分组。中间可以使用其它软件，空档不占时长。
+    function groupSessions(ordered) {
+        const groups = [], last = new Map();
+        for (const rec of ordered) {
+            const day = new Date(rec.startAt).toDateString();
+            const start = Date.parse(rec.startAt);
+            let group = rec.isAuto && last.get(rec.subCategory);
+            if (!group || group.day !== day || start < group.end || start - group.end >= 300000) {
+                group = {day, items:[], milliseconds:0};
+                groups.push(group);
+                if (rec.isAuto) last.set(rec.subCategory, group);
+            }
+            group.end = Date.parse(rec.endAt);
+            group.milliseconds += rec.isAuto ? group.end - start : rec.seconds * 1000;
+            group.items.push(rec);
+        }
+        return groups;
+    }
     // 手动记录优先。时间区间左闭右开，先扣除手动时段，再按本地午夜拆分。
     function combine(rows, manual) {
         if (!rows.length) return manual;
@@ -53,7 +71,12 @@ const DiaryFocus = (() => {
             }
             append(cursor, limit, label);
         }
-        return output;
+        // 保留达标组内的每一个原始时段，以便热力图仍能精确定位。
+        const keep = new Set();
+        for (const group of groupSessions(output.slice(manual.length))) {
+            if (group.milliseconds >= 30000) group.items.forEach(item => keep.add(item));
+        }
+        return output.filter((item,index) => index < manual.length || keep.has(item));
     }
 
     let rows = [], cache, source, signature, owner, busy = false, started = false, lastCheck = 0;
@@ -149,6 +172,6 @@ const DiaryFocus = (() => {
         setInterval(pull, 60000);
         pull();
     }
-    return {category, parse, combine, display, start, pull, paint};
+    return {category, parse, combine, groupSessions, display, start, pull, paint};
 })();
 if (typeof module !== 'undefined') module.exports = DiaryFocus;

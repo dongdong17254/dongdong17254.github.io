@@ -8,7 +8,7 @@
     <title>越冬皇帝的进步日记</title>
     <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
     <script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
-    <script src="./diary-focus.js"></script>
+    <script src="./diary-focus.js?v=30s"></script>
     <style>
         .auto-strip { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0 0 16px; padding:11px 15px; border:1px solid var(--border-color); border-radius:14px; color:var(--title-color); background:#f9fcfb; font-size:13px; }
         .auto-strip strong { display:inline-flex; gap:7px; align-items:center; }
@@ -3130,27 +3130,14 @@ function getFocusRange(rec) {
 }
 // 只为纪要和搜索生成摘要。不同软件分别跟踪，时间轴与统计仍使用原始时段。
 function summarizeFocusEntries(records) {
-    const entries = [];
-    const lastByApp = new Map();
-    const ordered = records.slice().sort((a, b) => Date.parse(a.startAt || a.date) - Date.parse(b.startAt || b.date));
-    for (const rec of ordered) {
-        if (!rec.isAuto) {
-            entries.push(rec);
-            continue;
-        }
-        const previous = lastByApp.get(rec.subCategory);
-        const gap = previous ? Date.parse(rec.startAt) - Date.parse(previous.endAt) : Infinity;
-        if (gap >= 0 && gap < 5 * 60 * 1000 && getDateKey(previous.startAt) === getDateKey(rec.startAt)) {
-            previous.endAt = rec.endAt;
-            previous.seconds += rec.seconds;
-            previous.segmentCount++;
-        } else {
-            const entry = { ...rec, segmentCount: 1 };
-            entries.push(entry);
-            lastByApp.set(rec.subCategory, entry);
-        }
-    }
-    return entries.map(classifyFocusEntry);
+    const ordered = records.slice().sort((a,b) => Date.parse(a.startAt || a.date) - Date.parse(b.startAt || b.date));
+    return DiaryFocus.groupSessions(ordered).map(({items,milliseconds}) => {
+        const first = items[0];
+        if (!first.isAuto) return first;
+        return classifyFocusEntry({
+            ...first, endAt:items[items.length-1].endAt, seconds:milliseconds/1000, segmentCount:items.length
+        });
+    });
 }
 function focusEntryDuration(rec) {
     if (!rec.isAuto) return formatSecondsHuman(rec.seconds || 0);
