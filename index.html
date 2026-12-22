@@ -449,7 +449,7 @@
         .search-kbd { font-size: 10px; color: var(--text-muted); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border-color); background: #fff; }
         .search-highlight { outline: 2px solid rgba(108,141,135,0.45); box-shadow: 0 0 0 4px rgba(108,141,135,0.12); transition: outline-color 0.2s ease; }
         .focus-time-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
-        .focus-duration { font-weight: 700; font-size: 14px; color: var(--title-color); min-width: 92px; text-align: right; }
+        .focus-duration { white-space: nowrap; font-weight: 700; font-size: 14px; color: var(--title-color); min-width: 92px; text-align: right; }
         .focus-control-panel { display: flex; flex-direction: column; gap: 10px; }
         .focus-field-label { font-size: 12px; font-weight: 700; color: var(--title-color); margin-bottom: 2px; }
         .focus-category-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -3252,10 +3252,41 @@ function getFocusRange(rec) {
     }
     return { start, end: validEnd };
 }
+// 只为纪要和搜索生成摘要。不同软件分别跟踪，时间轴与统计仍使用原始时段。
+function summarizeFocusEntries(records) {
+    const entries = [];
+    const lastByApp = new Map();
+    const ordered = records.slice().sort((a, b) => Date.parse(a.startAt || a.date) - Date.parse(b.startAt || b.date));
+    for (const rec of ordered) {
+        if (!rec.isAuto) {
+            entries.push(rec);
+            continue;
+        }
+        const previous = lastByApp.get(rec.subCategory);
+        const gap = previous ? Date.parse(rec.startAt) - Date.parse(previous.endAt) : Infinity;
+        if (gap >= 0 && gap < 5 * 60 * 1000 && getDateKey(previous.startAt) === getDateKey(rec.startAt)) {
+            previous.endAt = rec.endAt;
+            previous.seconds += rec.seconds;
+            previous.segmentCount++;
+        } else {
+            const entry = { ...rec, segmentCount: 1 };
+            entries.push(entry);
+            lastByApp.set(rec.subCategory, entry);
+        }
+    }
+    return entries;
+}
+function focusEntryDuration(rec) {
+    if (!rec.isAuto) return formatSecondsHuman(rec.seconds || 0);
+    const total = Math.round(rec.seconds);
+    const h = Math.floor(total / 3600), m = Math.floor(total / 60) % 60, s = total % 60;
+    return (h ? h + '小时' : '') + (m ? m + '分' : '') + (s ? s + '秒' : '') || '不足1秒';
+}
 function focusRangeText(rec) {
     const { start, end } = getFocusRange(rec);
     const range = `${formatClock(start)} - ${formatClock(end)}`;
-    return `${range} · ${formatSecondsHuman(rec?.seconds || 0)}`;
+    if (rec.segmentCount > 1) return `${range} · 合并 ${rec.segmentCount} 段`;
+    return rec.isAuto ? range : `${range} · ${focusEntryDuration(rec)}`;
 }
 function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s] || s));
@@ -3289,7 +3320,7 @@ function buildGlobalSearchItems() {
     (db.memorableQuotes || []).forEach(item => items.push({ key: `quotes-${item.idKey || item.time}`, section: 'quotes', badge: '好句', title: '抄点好句', text: item.val || '', time: item.time || '', sortTime: item.time || '' }));
     (db.cns || []).forEach(item => items.push({ key: `ideas-${item.idKey || item.time}`, section: 'ideas', badge: '闪念', title: '闪念归档', text: item.val || '', time: item.time || '', sortTime: item.time || '' }));
     (db.todos || []).forEach(item => items.push({ key: `todo-${item.id}`, section: 'home', badge: item.type === 'today' ? '今日任务' : '近期任务', title: item.text || '任务', text: [item.ddl ? `DDL ${item.ddl}` : '', item.status || ''].join(' '), time: item.dateCreated || '', sortTime: item.dateCreated || '' }));
-    getDisplayFocusRecords().forEach(item => items.push({ key: `focus-${item.id}`, section: 'home', badge: '理政时间', title: getFocusDisplayTitle(item), text: `${getFocusCategoryName(item.categoryId)} ${item.subCategory || ''} ${focusRangeText(item)}`, time: item.endAt || item.date || '', sortTime: item.endAt || item.date || '' }));
+    summarizeFocusEntries(getDisplayFocusRecords()).forEach(item => items.push({ key: `focus-${item.id}`, section: 'home', badge: '理政时间', title: getFocusDisplayTitle(item), text: `${getFocusCategoryName(item.categoryId)} ${item.subCategory || ''} ${focusRangeText(item)}${item.isAuto ? ' · ' + focusEntryDuration(item) : ''}`, time: item.endAt || item.date || '', sortTime: item.endAt || item.date || '' }));
     (db.statusRecords || []).forEach(item => items.push({ key: `status-${item.id}`, section: 'home', badge: '状态打卡', title: item.period || '状态记录', text: item.text || '', time: item.fullTime || item.time || '', sortTime: item.time || '' }));
     return items;
 }
@@ -3936,7 +3967,8 @@ function editFocusRecord(id) {
 function deleteFocusRecord(id) { if (confirm('确定删除这条纪要吗？')) { db.focusRecords = db.focusRecords.filter(r => String(r.id) !== String(id)); persist(); renderFocusToday(); updateOverviewStats(); renderStats(); } }
 function renderFocusToday() {
     const todayKey = getDateKey(); const ul = document.getElementById('list-focus-today'); ul.innerHTML = '';
-    const recs = getDisplayFocusRecords().filter(r => r.date && getDateKey(r.date) === todayKey).sort((a,b) => String(b.endAt || b.date).localeCompare(String(a.endAt || a.date)));
+    const today = getDisplayFocusRecords().filter(r => r.date && getDateKey(r.date) === todayKey);
+    const recs = summarizeFocusEntries(today).sort((a,b) => Date.parse(b.endAt || b.date) - Date.parse(a.endAt || a.date));
     if (!recs.length) { ul.innerHTML = '<li style="font-size:13px; color:var(--text-muted); text-align:center; padding: 18px 0;">暂无记录，快去开启理政吧</li>'; return; }
     recs.forEach(r => {
         const recId = escapeJsString(r.id);
@@ -3946,7 +3978,7 @@ function renderFocusToday() {
                 <div class="focus-time-meta">${focusRangeText(r)}</div>
             </div>
             <div style="display:flex; align-items:center; gap:12px; margin-left:12px;">
-                <div class="focus-duration">${formatSecondsHuman(r.seconds || 0)}</div>
+                <div class="focus-duration">${focusEntryDuration(r)}</div>
                 ${r.isAuto ? '' : `<div class="action-group">
                     <span class="text-btn edit" onclick="editFocusRecord('${recId}')">${ICON_EDIT}</span>
                     <span class="text-btn delete" onclick="deleteFocusRecord('${recId}')">${ICON_DELETE}</span>
