@@ -5,6 +5,21 @@ My personal progress diary website
 
 网页可记录待办、专注、文献、学习笔记和生活。电脑自动计时需要配套 Windows 程序和同一 Microsoft 账号的 OneDrive。主页和专注自习室会显示自动计时的读取状态。实际同步速度取决于 OneDrive。
 
+## 自动学习分类
+
+Windows 端按前台应用识别 Codex、ChatGPT 客户端，在 Edge 和 Chrome 中仅匹配当前主页面的指定域名。切走时停止，连续 10 分钟无输入回退到最后一次操作。网页保留每个时段的真实时长，纪要和搜索把同一天同一软件间隔不足 5 分钟的自动记录合并显示。
+
+| 类别 | 来源 |
+|---|---|
+| AI 辅助学习 | ChatGPT 网页与客户端、Gemini、Claude |
+| AI 编程与科研 | Codex 客户端、codex.openai.com |
+| 文献检索 | PubMed、Google Scholar |
+| 文献阅读 | ScienceDirect、Nature、Springer |
+| 文献翻译 | DeepL、Google 翻译 |
+| 编程学习 | GitHub |
+
+其他网页不计时。浏览器地址只在本机内存中用于域名判断，计时文件只包含固定标签、起止时间、版本及更新时间，不含网址、文档名或对话内容。
+
 ## 运行和部署
 
 静态 HTML 与 JavaScript 使用 localForage 和 MSAL。无需编译。可用 `npx --yes http-server . -a 127.0.0.1 -p 5500` 启动，在浏览器访问 http://localhost:5500 。发布时将 index.html 和 diary-focus.js 一同提交，执行 `git push origin main`，由 GitHub Pages 发布。
